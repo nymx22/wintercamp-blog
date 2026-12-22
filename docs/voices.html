@@ -239,19 +239,24 @@ async function clip(){
   let k = 0; while (k < b.length - 1 && !(b[k] === 255 && (b[k + 1] & 224) === 224)) k++;
   return asData(new Blob([b.subarray(k)], { type: "audio/mpeg" }));
 }
+// Google's player can't be restyled from outside. Turning its black into white and multiplying it onto the
+// cream label makes the box disappear, and the window around it cuts off the volume bar and the corner button.
+const DRIVE = id => `<div style="height:82px;overflow:hidden;position:relative"><iframe src="https://drive.google.com/file/d/${id}/preview" title="Music player" style="position:absolute;left:-12px;top:0;width:calc((100% + 72px) / .78);height:170px;border:0;transform:scale(.78);transform-origin:0 0;filter:invert(1) grayscale(1) contrast(1.7);mix-blend-mode:multiply"></iframe></div>`;
+// A cassette. Its shell uses the accent color of the person's own blog; the label stays cream so dark blogs work too.
+const REEL = '<span style="display:inline-block;width:30px;height:30px;border-radius:50%;border:7px dotted #fffdf7;background:#1a1a1a;box-sizing:border-box"></span>';
+const TAPE = (title, inner) => `<figure style="box-sizing:border-box;max-width:400px;margin:1.6em auto;padding:14px 14px 0;border:2px solid #1a1a1a;border-radius:14px;background:var(--accent,#d4145a);color:#1a1a1a;text-align:left"><div style="background:#fffdf7;border-radius:6px;padding:10px 14px 8px;isolation:isolate"><figcaption style="border-bottom:1px solid #1a1a1a;padding-bottom:4px;margin-bottom:8px;font-family:var(--font-title,monospace);font-size:16px;line-height:1.3">&#9835; ${title}</figcaption>${inner}</div><div style="width:62%;margin:12px auto 0;padding:7px 22px;box-sizing:border-box;display:flex;justify-content:space-between;background:#1a1a1a;border-radius:8px 8px 0 0">${REEL}${REEL}</div></figure>`;
 async function player(){
   const typed = musicForm.elements.url.value, id = driveId(typed);
   let inner;
-  if (song) inner = `<audio controls loop style="width:100%" src="${await clip()}"></audio>`;
-  else if (id) inner = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Music player" style="width:100%;height:170px;border:0" allow="autoplay"></iframe>`;
+  if (song) inner = `<audio controls loop style="display:block;width:100%;height:44px" src="${await clip()}"></audio>`;
+  else if (id) inner = DRIVE(id);
   else {
     if (!typed.trim()) throw "Choose a file or paste a link first.";
     const url = songLink(typed); musicSay.textContent = "Listening...";
     await plays(url);
-    inner = `<audio controls loop preload="none" style="width:100%" src="${esc(url)}"></audio>`;
+    inner = `<audio controls loop preload="none" style="display:block;width:100%;height:44px" src="${esc(url)}"></audio>`;
   }
-  // the colors come from the person's own blog
-  return `<figure style="margin:1.2em 0;padding:12px 16px;border:2px dashed var(--accent,#d4145a);background:var(--paper,#fffdf7);color:var(--ink,#1a1a1a);text-align:center"><figcaption style="margin-bottom:8px">&#9835; ${esc(musicForm.elements.title.value.trim()) || "now playing"}</figcaption>${inner}</figure>`;
+  return TAPE(esc(musicForm.elements.title.value.trim()) || "now playing", inner);
 }
 const driveNote = () => driveId(musicForm.elements.url.value) ? " Open your site in a private window to check that other people can hear it too." : "";
 async function tryMusic(then){
