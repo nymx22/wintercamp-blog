@@ -124,6 +124,31 @@
 <tr><td>Your post shows code</td><td>You pasted in Compose view. Paste again in HTML view.</td></tr>
 </table>
 
+<!-- ===== SIDEBAR ===== -->
+<h2 id="sidebar">Make the sidebar yours</h2>
+<p>Everything here is in <b>Layout</b>, in the menu on the left.</p>
+<h3>Write your own About Me</h3>
+<p>The About Me box shows your Blogger profile, and you can't change much in it. Swap it for one you write yourself.</p>
+<ol>
+<li>Click the <b>pencil</b> on About Me, then <b>Remove</b>.</li>
+<li>Click <b>Add a Gadget</b> and choose <b>Text</b>. Give it a title and write a few lines. What do you collect? What are you listening to?</li>
+<li>Click <b>Save</b> and refresh your site.</li>
+</ol>
+<p><b>Want voices in it?</b> Write it in <a href="../snippets/voices-demo.html" target="_blank">Voices</a>, click <b>Copy for Blogger</b>, and paste it into an <b>HTML/JavaScript</b> gadget instead. In <b>+ frame</b>, keep <b>the usual one from my blog</b>, or you'll get a box inside a box.</p>
+<h3>Arrange the boxes</h3>
+<ul>
+<li><b>Move:</b> drag a box up or down, then click the <b>save icon</b> at the bottom right.</li>
+<li><b>Remove:</b> click the pencil, then <b>Remove</b>. You may not need Search or Blog Archive.</li>
+<li><b>Add:</b> <b>Image</b> for a picture or a blinkie, <b>Text</b> for words, <b>Link List</b> for links, <b>HTML/JavaScript</b> for music and effects.</li>
+<li><b>Change how all of them look:</b> use Paper, Border, Corners and Tilt in the <a href="../snippets/tuner.html" target="_blank">Blog tuner</a>.</li>
+</ul>
+<details><summary><b>Extra: change just one box</b></summary>
+<p>Paste a line like these at the very end of your Add CSS box. The first takes the box away from around a picture. The second makes a yellow box with a dashed border.</p>
+<pre class="code">#Image1{ background: none !important; border: 0 !important; }
+#Text1{ background: #fff3c4 !important; border: 3px dashed #d4145a !important; }</pre>
+<p><b>Image1</b> is usually your first Image gadget, <b>Text1</b> your first Text gadget, and <b>HTML1</b> your first HTML/JavaScript gadget. If you paste new CSS from the tuner later, add your lines again.</p>
+</details>
+
 <!-- ===== STEP 9 ===== -->
 <h2>9 · Three lists for the end of the year</h2>
 <ol>
@@ -161,6 +186,7 @@
 
 <!-- ===== WHERE TO FIND THINGS ===== -->
 <style>
+.code{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:12px 14px;background:#fff;border:1px solid;font-size:15px}
 #sites td:first-child{width:9.5em;overflow-wrap:normal;word-break:normal}
 @media(max-width:600px){#sites td{display:block;width:auto!important}#sites td:first-child{border-bottom:0;padding-bottom:0}#sites td+td{border-top:0}#sites tr,#sites tbody,#sites th{display:block}}
 </style>
