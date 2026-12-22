@@ -88,7 +88,7 @@
       <label>Add a decoration <input name="deco" type="file" accept="image/*" multiple></label>
       <div class="btns" id="decos"></div>
     </div>
-    <p><span role="status"></span></p>
+    <p><button class="ui-btn quiet" type="button" id="noframe" hidden>Remove frame</button> <span role="status"></span></p>
   </form>
   <div class="desk window">
     <textarea id="src" spellcheck="false" aria-label="Your writing"></textarea>
@@ -355,6 +355,7 @@ const frameForm = document.getElementById("frame"), FE = frameForm.elements, fra
 function frameSync(){ // show the saved frame in the controls
   for (const k of ["line", "color", "width", "radius", "own", "paper"]) FE[k].value = frame[k];
   document.getElementById("frameopts").hidden = !frame.line;
+  noFrame.hidden = !frame.line && !oldFrame; noFrame.textContent = frame.line ? "Remove frame" : "Put it back";
   for (const x of frameForm.querySelectorAll("[data-for]")) x.hidden = { tile: frame.line !== "tile", line: ["", "none", "tile"].includes(frame.line), paper: !frame.own }[x.dataset.for];
   document.getElementById("decos").replaceChildren(...frame.decos.map((d, i) => {
     const b = document.createElement("button"), im = new Image(); b.type = "button"; im.src = d.src; im.alt = ""; b.append(im, "remove");
@@ -367,6 +368,12 @@ function frameDone(note = ""){
   frameSay.textContent = note || (frame.line === "tile" && !frame.tile ? "Choose a picture to repeat. Blinkies and small patterns work well." : "");
 }
 frameForm.onsubmit = e => e.preventDefault();
+// Back to the blog's usual border, with a way to undo a slip
+const noFrame = document.getElementById("noframe"); let oldFrame = null;
+noFrame.onclick = () => {
+  if (frame.line) { oldFrame = frame; frame = { ...NOFRAME, decos: [] }; FE.tile.value = ""; frameDone("Removed. This post has your blog's usual border again."); }
+  else { frame = oldFrame; frameDone(); }
+};
 for (const k of ["line", "color", "width", "radius", "own", "paper"]) FE[k].oninput = () => { frame[k] = FE[k].value; frameDone(); };
 FE.tile.onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
