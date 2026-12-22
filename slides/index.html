@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Camp · Day 2 · Make a blog that looks like you</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1916;overflow:hidden}
+:root{--deep:#10241f;--cream:#f3ead7;--pink:#ff8fb8;--sun:#ffd166;--line:#48655c}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--deep);color:var(--cream);font:38px/1.4 Verdana,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;grid-template-columns:1fr 380px}
+#main{padding:80px 70px 70px 100px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#side{border-left:3px dashed var(--line);padding:80px 40px 50px;display:flex;flex-direction:column;gap:44px;font-size:26px}
+#side h4{margin:0 0 12px;font:italic 30px Georgia,"Songti SC",serif;color:var(--sun)}
+#parts{list-style:none;margin:0;padding:0}
+#parts li{padding:5px 0;opacity:.6}
+#parts li.on{opacity:1;color:var(--pink);font-weight:bold}
+#clock{font-size:40px;font-weight:bold;font-variant-numeric:tabular-nums}
+#timer{font-size:72px;font-weight:bold;color:var(--sun);font-variant-numeric:tabular-nums;line-height:1.1}
+#page{margin-top:auto;font-variant-numeric:tabular-nums}
+
+/* two languages: L swaps which one is big */
+.t{display:flex;flex-direction:column}
+.t .zh{font-size:.68em;opacity:.78;line-height:1.4}
+body.zh .t .zh{font-size:1em;opacity:1;order:-1}
+body.zh .t .en{font-size:.68em;opacity:.78;line-height:1.4}
+
+h1{font:700 82px/1.12 Georgia,"Songti SC",serif;margin:0 0 44px;text-wrap:balance}
+h1.big{font-size:128px}
+h1 .zh{font-size:.5em;margin-top:10px}
+body.zh h1 .en{font-size:.5em;margin-top:10px}
+ul.l,ol.l{margin:0;padding-left:1.2em}
+.l li{margin:0 0 22px;padding-left:.2em}
+.l li::marker{color:var(--pink)}
+a{color:var(--sun)}
+code{font-family:"Courier New",monospace;font-weight:bold;color:var(--sun)}
+.check{margin-top:34px;padding:22px 30px;border:3px solid var(--sun);border-radius:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.box{border:3px solid var(--line);border-radius:8px;padding:28px 30px}
+.box b{font:700 46px Georgia,serif;color:var(--pink);display:block;margin-bottom:10px}
+.box .t{font-size:32px}
+.eq{display:flex;align-items:center;gap:30px;font-size:44px}
+.eq .box{flex:1;text-align:center}
+.paper{--ink:#1a1a1a;--accent:#c2185b;background:#fffdf7;color:#1a1a1a;border-radius:8px;padding:30px 40px;font:36px/1.5 Georgia,serif;margin:0 0 20px}
+
+/* live control panel */
+#mini{--bg:#f4f1ea;--ink:#1a1a1a;--accent:#c2185b;--font:Georgia,serif;--radius:6px;--tilt:0deg;background:var(--bg);color:var(--ink);font-family:var(--font);padding:44px 40px;height:560px;transition:background .5s,color .5s;border-radius:8px;overflow:hidden}
+#mini h3{margin:0 0 20px;font-size:52px;color:var(--accent)}
+#mini div{border:3px solid var(--ink);border-radius:var(--radius);transform:rotate(var(--tilt));padding:24px 28px;font-size:30px;transition:.5s}
+#mini u{color:var(--accent)}
+#knobs{margin:0;font:bold 32px/1.75 "Courier New",monospace;height:470px;white-space:pre-wrap}
+#knobs span{display:block;padding:0 14px;border-radius:4px}
+#knobs span.hl{background:#35524a;color:var(--sun)}
+.pre{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
+.pre button{font:bold 26px Verdana,sans-serif;padding:12px 20px;border:3px solid var(--pink);background:none;color:var(--cream);border-radius:6px;cursor:pointer}
+.pre button:hover,.pre button:focus-visible{background:var(--pink);color:var(--deep);outline:none}
+
+#notes{position:absolute;left:0;right:0;bottom:0;background:#fff7d6;color:#222;font:30px/1.5 "PingFang SC",Verdana,sans-serif;padding:26px 100px;display:none;border-top:4px solid var(--sun)}
+body.notes #notes{display:block}
+
+/* copied from snippets/voices.css, without the web font */
+.v-whisper{
+  font-size: 0.72em;
+  opacity: 0.55;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.v-shout{
+  display: inline-block;
+  font-size: 2.2em;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  color: var(--accent, #d4145a);
+}
+.v-aside{
+  display: block;
+  float: right;
+  clear: right;
+  width: 11em;
+  margin: 0.2em 0 0.8em 1.2em;
+  padding-left: 0.6em;
+  border-left: 2px solid var(--accent, #d4145a);
+  font-size: 0.8em;
+  font-style: italic;
+  line-height: 1.35;
+  transform: rotate(1deg);
+}
+@media (max-width: 700px){
+  .v-aside{ float: none; width: auto; margin: 0.5em 0 0.5em 1em; transform: none; }
+}
+.v-crossed{
+  text-decoration: line-through;
+  text-decoration-color: var(--accent, #d4145a);
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+}
+.v-redacted{
+  background: var(--ink, #1a1a1a);
+  color: transparent;
+  border-radius: 2px;
+  transition: color .3s, background .3s;
+  cursor: help;
+}
+.v-redacted:hover,
+.v-redacted:active,
+.v-redacted:focus{
+  background: transparent;
+  color: inherit;
+}
+.v-secret{
+  margin: 1em 0;
+  padding: 0.4em 0.8em;
+  border: 1px dashed var(--ink, #1a1a1a);
+}
+.v-secret summary{
+  cursor: pointer;
+  font-style: italic;
+  opacity: 0.7;
+}
+.v-secret[open] summary{ margin-bottom: 0.5em; }
+.v-hand{
+  font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font-size: 1.35em;
+  line-height: 1.1;
+}
+.v-glitch{
+  display: inline-block;
+  text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff;
+}
+@media (prefers-reduced-motion: no-preference){
+  .v-glitch{ animation: v-glitch 1.8s infinite steps(1); }
+}
+@keyframes v-glitch{
+  0%,100% { transform: none;                text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff; }
+  92%     { transform: translate(-2px,1px) skewX(8deg);  text-shadow: -3px 0 #ff004c, 3px 0 #00e5ff; }
+  95%     { transform: translate(2px,-1px);  opacity: .6; }
+  97%     { transform: translate(-1px,0) skewX(-6deg); clip-path: inset(30% 0 20% 0); }
+}
+.v-other{
+  color: #2f6fdb;
+  font-style: italic;
+}
+.v-other::before{ content: "— "; opacity: .5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="main"></div>
+  <aside id="side">
+    <div><h4>archive</h4><ul id="parts"></ul></div>
+    <div><h4>minutes</h4><div id="clock"></div></div>
+    <div id="tbox"><h4>timer</h4><div id="timer"></div></div>
+    <div id="page"></div>
+  </aside>
+  <div id="notes"></div>
+</div>
+<script>
+/* ============ 开场前改这里 / EDIT BEFORE THE WORKSHOP ============ */
+const LINK_SHEET = "(link sheet URL)";   // 大家贴博客网址的共享表格
+const MATERIALS  = "(materials URL)";    // 代码片段、讲义放在哪
+/* =============================================================== */
+
+const SHOW_ZH = false;   // true brings back the small Chinese lines
+const t  = (en,zh)=>`<span class="t"><span class="en">${en}</span>${SHOW_ZH?`<span class="zh">${zh}</span>`:""}</span>`;
+const h  = (en,zh,c="")=>`<h1 class="${c}">${t(en,zh)}</h1>`;
+const li = (tag,...xs)=>`<${tag} class="l">${xs.map(x=>`<li>${t(...x)}</li>`).join("")}</${tag}>`;
+const ck = (en,zh)=>`<div class="check">${t(en,zh)}</div>`;
+
+const PARTS = ["Look","Build","Tune","Write","Connect"];
+
+/* 每页：p 第几部分(0-4) · m 时间段 · timer 倒计时分钟(可省) · n 讲者备注 · b 内容
+   想删一页就删掉整个 { }，想换顺序就整块剪切 */
+const SLIDES = [
+{p:0,m:"0–15",n:"等人到齐。确认每个人都能在自己电脑上登录 Google 账号，这是最容易卡住的一步。",
+ b:h("Make a blog that looks like you","做一个长得像你的博客","big")+t("Winter Camp · Meet me in Utopia · Day 2","冬令营第二天")},
+
+{p:0,m:"0–15",n:"自我介绍 1 分钟，然后讲今天会带走什么。不用解释技术。",
+ b:h("What you'll leave with","今天结束时你会有")+li("ul",["A blog with your own colors, fonts and effects","一个有你自己颜色、字体和效果的博客"],["A first post, written in more than one voice","第一篇帖子，用不止一种语气写"],["A sidebar that links to everyone in this room","一个侧栏，链接到在场的每一个人"])},
+
+{p:0,m:"0–15",timer:10,n:"你先说自己的旧网名做示范。每人 30–60 秒，不追问。",
+ b:h("What was your old username?","你以前的网名叫什么？")+t("Or: a blog you still remember.","或者：一个你到现在还记得的博客。")},
+
+{p:0,m:"15–35",n:"直接点开链接滚动看，每个站 1 分钟左右。这几个链接 12/21 测过能打开。",
+ b:h("Blogs that look like someone","一眼就知道是谁的博客")+`<div class="cols"><div class="box"><b>Blogger</b><p><a target="_blank" href="https://scarfolk.blogspot.com">Scarfolk</a></p><p><a target="_blank" href="https://monsterbrains.blogspot.com">Monster Brains</a></p></div><div class="box"><b>Neocities</b><p><a target="_blank" href="https://cloverbell.neocities.org">Cloverbell</a></p><p><a target="_blank" href="https://inkcaps.neocities.org">inkcaps</a></p><p><a target="_blank" href="https://velvetblue.neocities.org">velvetblue</a></p></div></div>`},
+
+{p:0,m:"15–35",timer:8,n:"3–4 人一组，8 分钟拆，然后每组讲 1 分钟。",
+ b:h("Pick one. Take it apart.","选一个，把它拆开看")+li("ol",["What voice does it speak in?","它用什么语气说话？"],["What's in the sidebar?","侧栏里放了什么？"],["What's unusual about the layout or text?","排版或文字哪里不寻常？"],["What do you want to steal?","你想偷走哪一点？"])},
+
+{p:1,m:"35–45",n:"关键句：换主题不会动你的文章。之后所有改动都是在改“样子”这一半。",
+ b:h("How a blog works","博客是怎么运作的")+`<div class="eq"><div class="box">${t("Your posts","你的文章")}</div>+<div class="box">${t("Your theme","你的主题")}</div>=<div class="box">${t("The page","读者看到的页面")}</div></div><p>${t("Blogger puts them together every time someone visits.","每次有人打开，Blogger 就把两者拼在一起。")}</p>`},
+
+{p:1,m:"35–45",n:"切到自己的 Blogger 后台，把左边菜单这三个位置点一遍。",
+ b:h("Three places to remember","记住三个地方")+`<div class="three"><div class="box"><b>Theme</b>${t("How it looks","长什么样")}</div><div class="box"><b>Layout</b>${t("What goes where","东西放哪里")}</div><div class="box"><b>Posts</b>${t("What you say","你说什么")}</div></div>`},
+
+{p:1,m:"45–60",timer:15,n:"大家用同一个主题，后面的代码才能对上。助理去找还没登录成功的人。",
+ b:h("Set up your blog","把博客建起来")+li("ol",["Go to blogger.com, sign in with Google","打开 blogger.com，用 Google 账号登录"],["New blog: pick a name and an address","新建博客：起名字，选地址"],["Theme: scroll to Simple, first one, Apply","Theme：往下找到 Simple，选第一个，点 Apply"],["Publish one test post. Anything.","发一篇测试帖，写什么都行"],["Click View blog, bottom of the left menu","点左边菜单最下面的 View blog，看你的网站"])+ck(`Paste your blogspot.com address here: ${LINK_SHEET}`,"把你的博客地址贴到共享表格里")},
+
+{p:1,m:"60–70",timer:10,n:"休息时帮没建好的人补上。",
+ b:h("Break","休息","big")+t("Back in 10 minutes.","10 分钟后回来。")},
+
+{p:2,m:"70–85",timer:10,n:"先演示一遍，再让大家动手。提醒：先看预览，再保存。",
+ b:h("Theme Designer: no code yet","主题设计器：先不写代码")+li("ul",["Theme → Customize","打开主题设置"],["Change the colors, the fonts, the background","改颜色、字体、背景"],["Add your header image in Layout","在 Layout 里放上你的头图"])+ck("Preview first. Then save.","先预览，再保存。")},
+
+{p:2,m:"85–105",n:"SAY: Every website has a list of instructions for how it looks. That list is called CSS. You won't write it today. This page writes it for you: turn a knob, watch the blog change, copy the list, paste it into Blogger. (Click a preset. Point at the lines that light up.)",
+ b:h("The Blog tuner","调色台：像拧合成器旋钮")+`<div class="cols"><div><div id="knobs"></div></div><div id="mini"><h3>my old blog</h3><div>I left the party early. I said I was tired. <u>I wasn't tired.</u></div></div></div><div class="pre" id="presets"></div>`},
+
+{p:2,m:"85–105",timer:12,n:"放一首歌，循环。结束时让大家和旁边的人交换一组数值。",
+ b:h("Make your page look like this song","把你的页面调成这首歌的样子")+li("ol",["Open the Blog tuner. Start from a preset.","打开调色台，先选一个预设"],["Turn the knobs until it looks like the song","拧旋钮，直到像这首歌"],["Click Copy CSS","点 Copy CSS"],["Paste it in Theme → Customize → Advanced → Add CSS","贴进 Add CSS 这个框"],["Save, then refresh your site","保存，再刷新你的网站"])+ck(`Blog tuner: ${MATERIALS}`,"调色台")},
+
+{p:2,m:"105–125",timer:15,n:"强调只能挑 3 个。贴之前先把现有 CSS 复制到 Google Doc 备份。时间不够就挑 1 个。",
+ b:h("Effect box: pick exactly 3","效果箱：只能挑 3 个")+`<div class="cols">${li("ul",["Cursor: sparkle trail, flashlight","鼠标：闪光拖尾、手电筒"],["Text: typewriter, neon, scatter","文字：打字机、霓虹、散开"],["Texture: film grain, scanlines","质感：胶片颗粒、扫描线"])}${li("ul",["Click: stamp stickers","点击：盖贴纸"],["Scroll: color shift","滚动：背景变色"],["Secret: hidden link, dark at night","彩蛋：隐藏链接、晚上变暗"])}</div>`+ck("Back up your CSS before you paste anything new.","贴新东西之前，先备份你的 CSS。")},
+
+{p:2,m:"125–135",timer:10,n:"下半场是文字，提醒大家把带来的 150 字找出来。",
+ b:h("Break","休息","big")+t("Find the writing you brought.","把你带来的那段文字找出来。")},
+
+{p:3,m:"135–145",n:"把同一段话念三遍，用声音演出来。涂黑的那句用鼠标移上去才显示。问大家：意思变了吗？",
+ b:h("Same words, different voices","同一段话，不同的语气")+`<div class="paper">I left the party early. I said I was tired. I wasn't tired.</div><div class="paper">I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn't tired.</span></div><div class="paper">I left the party early. I said I was <span class="v-crossed">bored</span> tired. I wasn't tired, <span class="v-redacted" tabindex="0">I just missed you</span>.</div>`},
+
+{p:3,m:"135–145",n:"快速过一遍，不用逐个讲。告诉大家材料页可以复制。",
+ b:h("Nine voices","九种语气")+`<div class="paper" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px 30px;padding:44px;align-items:center"><div><span class="v-whisper">whisper</span></div><div><span class="v-shout">shout</span></div><div><span class="v-aside" style="float:none;margin:0">aside</span></div><div><span class="v-crossed">crossed out</span></div><div><span class="v-redacted" tabindex="0">redacted</span></div><details class="v-secret" style="margin:0"><summary>secret</summary>hi.</details><div><span class="v-hand">handwritten</span></div><div><span class="v-glitch">bad signal</span></div><div><span class="v-other">someone else</span></div></div>`+t(`To use one: <code>&lt;span class="v-whisper"&gt;your words&lt;/span&gt;</code>`,"用法：把你的字包在中间")},
+
+{p:3,m:"145–170",timer:20,n:"这是全场最重要的一段，时间不要被前面吃掉。安静写，放点轻音乐。先选三种语气就够。",
+ b:h("Write your first real post","写第一篇真正的帖子")+li("ol",["New post, then switch to HTML view","新建帖子，切到 HTML 视图"],["Paste the writing you brought","贴上你带来的文字"],["Perform it again, using the voices","用语气系统重新演一遍"],["Publish","发布"])+ck(`Paste your post link here: ${LINK_SHEET}`,"把帖子链接贴到共享表格里")},
+
+{p:3,m:"172–185",timer:10,n:"先站起来活动 2 分钟。这一页是可砍的：前面超时就跳过，直接讲侧栏。",
+ b:h("Hide something in it","在里面藏一点东西")+li("ul",["A note that only shows on hover","鼠标移上去才出现的注"],["A section titled “don't open this”","一段标题叫“别打开”的折叠文字"],["The same line in two languages","同一句话的两种语言"],["Or: a post where only the labels tell the truth","或者：一篇只有标签说真话的帖子"])},
+
+{p:4,m:"185–195",timer:10,n:"打开共享表格，让大家把所有人的网址加进 Link List。这一步让博客圈成立，不要跳过。",
+ b:h("Your sidebar, your neighbors","你的侧栏，你的邻居")+li("ol",["Layout → Add a Gadget","在 Layout 里添加小工具"],["About me, and what you're listening to","关于我，还有最近在听什么"],["Labels with personality: “things I never posted”","有性格的标签，比如“拍了没发的”"],["Link List: add everyone from the sheet","Link List：把表格里的每个人都加上"])},
+
+{p:4,m:"195–210",n:"每人 30 秒，严格计时。你来操作投影，点开共享表格里的链接。",
+ b:h("30 seconds each","每人 30 秒","big")+t("Show us one thing you're proud of, or one thing you hid.","给大家看一处你得意的地方，或者一处你藏起来的地方。")},
+
+{p:4,m:"210–240",n:"可以先走。你和助理一桌一桌看。账号和付款只能本人操作，我们只在旁边建议。",
+ b:h("Open studio","自由时间")+li("ul",["Fix something on your blog","修好博客上的一个问题"],["Back up your blog","给博客做备份"],["Connect your own domain","绑定自己的域名"])+ck("Free to go, or stay and keep making.","可以先走，也可以留下来继续做。")},
+
+{p:4,m:"210–240",n:"收尾，这页留在屏幕上。",
+ b:h("Post again this week","这周再发一篇","big")+t(`Everyone's blogs: ${LINK_SHEET}`,"大家的博客都在这里")},
+];
+
+const PRESETS = {
+ "start":            ["#f4f1ea","#1a1a1a","#c2185b","Georgia, serif","6px","0deg"],
+ "rainy night":      ["#17212e","#c9d6e3","#7fb4ff","Georgia, serif","2px","0deg"],
+ "photocopy shop":   ["#ececec","#111111","#111111","Courier New, monospace","0px","-2deg"],
+ "candy":            ["#ffd9ec","#6b1748","#c4006a","Verdana, sans-serif","40px","2deg"],
+ "hospital hallway": ["#e3efe9","#35524a","#256e5a","Arial, sans-serif","0px","0deg"],
+};
+const VARS = ["--bg","--ink","--accent","--font","--radius","--tilt"];
+let last = PRESETS.start;
+function preset(name){
+  const v = PRESETS[name], m = document.getElementById("mini");
+  VARS.forEach((k,i)=>m.style.setProperty(k,v[i]));
+  document.getElementById("knobs").innerHTML = VARS.map((k,i)=>`<span class="${v[i]!==last[i]?"hl":""}">${k}: ${v[i]};</span>`).join("");
+  last = v;
+}
+
+let i = Math.min(Math.max((parseInt(location.hash.slice(1))||1)-1,0),SLIDES.length-1), left = 0, tick = null;
+const $ = id=>document.getElementById(id);
+const fmt = s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function show(n){
+  i = Math.min(Math.max(n,0),SLIDES.length-1);
+  const s = SLIDES[i];
+  clearInterval(tick); tick = null; left = (s.timer||0)*60;
+  $("main").innerHTML = s.b;
+  $("parts").innerHTML = PARTS.map((p,k)=>`<li class="${k===s.p?"on":""}">${p}</li>`).join("");
+  $("clock").textContent = s.m;
+  $("tbox").style.visibility = s.timer?"visible":"hidden";
+  $("timer").textContent = fmt(left);
+  $("page").textContent = `${i+1} / ${SLIDES.length}`;
+  $("notes").textContent = s.n;
+  try{ history.replaceState(null,"","#"+(i+1)); }catch(e){}
+  if($("presets")){
+    for(const name in PRESETS){
+      const b = document.createElement("button");
+      b.textContent = name; b.onclick = ()=>{preset(name); b.blur();};
+      $("presets").append(b);
+    }
+    last = PRESETS.start; preset("start");
+  }
+}
+function timer(){
+  if(!SLIDES[i].timer) return;
+  if(tick){ clearInterval(tick); tick = null; return; }
+  if(left===0) left = SLIDES[i].timer*60;
+  tick = setInterval(()=>{ left--; $("timer").textContent = left>0?fmt(left):"0:00"; if(left<=0){left=0;clearInterval(tick);tick=null;} },1000);
+}
+addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k = e.key;
+  if(["ArrowRight","PageDown"," "].includes(k)){ e.preventDefault(); show(i+1); }
+  else if(["ArrowLeft","PageUp"].includes(k)){ e.preventDefault(); show(i-1); }
+  else if(k==="Home") show(0);
+  else if(k==="End") show(SLIDES.length-1);
+  else if(k==="f"||k==="F") document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  else if(k==="n"||k==="N") document.body.classList.toggle("notes");
+  else if(SHOW_ZH && (k==="l"||k==="L")) document.body.classList.toggle("zh");
+  else if(k==="t"||k==="T") timer();
+});
+function fit(){ const z=Math.min(innerWidth/1920,innerHeight/1080); $("stage").style.transform=`scale(${z}) translate(-50%,-50%)`; }
+addEventListener("resize",fit); fit(); show(i);
+</script>
+</body>
+</html>

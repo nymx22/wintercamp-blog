@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The voice system · Winter Camp Day 2</title>
+<link rel="stylesheet" href="voices.css">
+<style>
+  :root{ --ink:#1a1a1a; --accent:#d4145a; --paper:#fffdf7; }
+  body{ margin:0; background:#f4f1ea; color:var(--ink); font:18px/1.6 Georgia, serif; }
+  main{ max-width:860px; margin:0 auto; padding:40px 20px 80px; }
+  h1{ font-family:"Courier New",monospace; font-size:2rem; margin:0 0 .2em; }
+  h2{ font-family:"Courier New",monospace; font-size:1.2rem; margin:2.5em 0 .6em; border-bottom:2px solid var(--ink); }
+  .lede{ opacity:.75; margin-top:0; }
+  .voice{ background:var(--paper); border:2px solid var(--ink); border-radius:6px; margin:18px 0; display:grid; grid-template-columns:1fr 1fr; overflow:hidden; }
+  .voice .name{ grid-column:1/-1; padding:6px 14px; background:var(--ink); color:#fff; font:14px "Courier New",monospace; display:flex; justify-content:space-between; }
+  .voice .preview{ padding:16px; overflow:hidden; }
+  .voice pre{ margin:0; padding:16px; background:#1d1b22; color:#f1e9d2; font:14px/1.5 "Courier New",monospace; white-space:pre-wrap; word-break:break-word; position:relative; padding-right:70px; }
+  .copy{ position:absolute; top:8px; right:8px; font:12px "Courier New",monospace; background:var(--accent); color:#fff; border:0; border-radius:4px; padding:4px 10px; cursor:pointer; }
+  .passage{ background:var(--paper); border:2px solid var(--ink); border-radius:6px; padding:18px 22px; margin:14px 0; }
+  .passage .label{ font:13px "Courier New",monospace; opacity:.6; display:block; margin-bottom:6px; }
+  @media (max-width:700px){ .voice{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The voice system</h1>
+  <p class="lede">Each voice is a class you can use in any post. Write in the post editor's <b>HTML view</b>, wrap words in a voice, and publish.<br>
+  The voices come with the CSS you copy from the <a href="tuner.html">Blog tuner</a>. Paste that into Blogger first.</p>
+
+  <h2>1 · One passage, five ways</h2>
+  <p>The same three sentences. Watch how the meaning shifts.</p>
+
+  <div class="passage"><span class="label">plain</span>
+    I left the party early. I said I was tired. I wasn't tired.</div>
+
+  <div class="passage"><span class="label">whisper + shout</span>
+    I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn't tired.</span></div>
+
+  <div class="passage"><span class="label">crossed out</span>
+    I left the party early. I said I was <span class="v-crossed">tired</span> bored. I wasn't tired.</div>
+
+  <div class="passage"><span class="label">redacted (hover it)</span>
+    I left the party early. I said I was tired. I wasn't tired, <span class="v-redacted" tabindex="0">I just couldn't watch them together</span>.</div>
+
+  <div class="passage"><span class="label">someone else + aside</span>
+    <span class="v-aside">she still texts me about this</span>
+    I left the party early. I said I was tired. <span class="v-other">you didn't look tired</span> I wasn't tired.</div>
+
+  <h2>2 · Every voice</h2>
+  <div id="voices"></div>
+</main>
+
+<script>
+// Each voice: [name, when to use it, HTML snippet]
+const VOICES = [
+  ["v-whisper",  "Whisper: things you almost didn't say",     '<span class="v-whisper">i never said that</span>'],
+  ["v-shout",    "Shout: the one sentence that matters",       '<span class="v-shout">no.</span>'],
+  ["v-aside",    "Aside: a note in the margin (put it at the start of the paragraph)", '<p><span class="v-aside">this was in 2014</span>The first blog I ever read was about a cat.</p>'],
+  ["v-crossed",  "Crossed out: deleted, but still readable",   'I was <span class="v-crossed">heartbroken</span> fine.'],
+  ["v-redacted", "Redacted: blacked out until hover",          'His name was <span class="v-redacted" tabindex="0">Daniel</span>.'],
+  ["v-secret",   "Secret: hidden until clicked",               '<details class="v-secret"><summary>don\'t open this</summary>ok fine. I still have the ticket.</details>'],
+  ["v-hand",     "Handwritten: your handwriting font",          '<span class="v-hand">p.s. call your mom</span>'],
+  ["v-glitch",   "Bad signal: glitching",                       '<span class="v-glitch">are you still there?</span>'],
+  ["v-other",    "Someone else: another person's words",       '<span class="v-other">you always say that</span>'],
+];
+const box = document.getElementById("voices");
+for (const [cls, desc, html] of VOICES){
+  const el = document.createElement("div");
+  el.className = "voice";
+  el.innerHTML = `<div class="name"><span>.${cls}</span><span>${desc}</span></div>
+    <div class="preview">${html}</div><pre><button class="copy">copy</button><code></code></pre>`;
+  el.querySelector("code").textContent = html;
+  el.querySelector(".copy").onclick = e => {
+    navigator.clipboard.writeText(html);
+    e.target.textContent = "copied!"; setTimeout(() => e.target.textContent = "copy", 1200);
+  };
+  box.appendChild(el);
+}
+</script>
+</body>
+</html>

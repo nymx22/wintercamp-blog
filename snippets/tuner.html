@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog tuner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:290px 1fr;height:100vh;font:14px/1.4 system-ui,sans-serif;background:#1d1b22;color:#eee}
+form{padding:18px;overflow:auto}
+h1{font-size:18px;margin:0 0 12px}
+label{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;margin:9px 0}
+input,select{width:100%}input[type=color]{height:28px;padding:0;border:0}
+button{font:inherit;cursor:pointer;border:1px solid #777;background:#2c2933;color:#fff;border-radius:4px;padding:8px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+#copy{width:100%;background:#fff;color:#111;font-weight:700;margin-top:10px;padding:12px}
+iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto}}
+</style></head><body>
+<form onsubmit="return false"><h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
+<button id="copy" type="button">Copy CSS</button></form>
+<iframe id="view" title="Blog preview"></iframe>
+<script id="css" type="text/plain">@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap');
+/* ===== CONTROL PANEL · turn these knobs ===== */
+:root{
+  --bg: #f4f1ea;       /* page background */
+  --paper: #fffdf7;    /* the sheet your posts sit on */
+  --ink: #1a1a1a;      /* text */
+  --accent: #d4145a;   /* links, titles, lines */
+  --font-body: Georgia, 'Songti SC', serif;
+  --font-title: 'Courier New', monospace;
+  --size: 17px;        /* text size: 14px to 24px */
+  --radius: 4px;       /* corners: 0px to 40px */
+  --tilt: 0deg;        /* sidebar tilt: -4deg to 4deg */
+  --grain: 0;          /* film grain: 0 to 0.5 */
+  --wobble: 0deg;      /* titles sway: 0deg to 4deg */
+}
+/* ===== WIRING · no need to touch below ===== */
+body, .body-fauxcolumn-outer, .body-fauxcolumn-outer *{ background: var(--bg) !important; }
+body{ color: var(--ink) !important; font-family: var(--font-body) !important; font-size: var(--size) !important; }
+.content-outer, .content-inner, .main-outer, .main-inner, .header-outer, .tabs-outer, .footer-outer,
+.fauxcolumn-outer, .fauxborder-left, .fauxborder-right{ background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.content-outer{ position: relative; z-index: 1; }
+.Header h1, .Header h1 a, h3.post-title, h3.post-title a{ font-family: var(--font-title) !important; color: var(--accent) !important; }
+.Header .description, .date-header, .date-header span, .post-footer{ color: var(--ink) !important; background: transparent !important; opacity: .7; }
+.post-outer{ background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 20px 24px !important; margin-bottom: 24px !important; }
+.post-body{ font-family: var(--font-body) !important; font-size: var(--size) !important; line-height: 1.65; }
+.post-body img{ max-width: 100%; height: auto; border-radius: var(--radius); }
+a, a:visited{ color: var(--accent) !important; }
+.sidebar .widget{ background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 12px 14px !important; margin: 0 0 18px !important; transform: rotate(var(--tilt)); }
+.sidebar .widget:nth-child(even){ transform: rotate(calc(var(--tilt) * -1)); }
+.sidebar .widget h2{ font-family: var(--font-title) !important; color: var(--accent) !important; font-size: 1.05em !important; margin: 0 0 .5em !important; }
+.date-header, .date-header span{ font-family: var(--font-title) !important; letter-spacing: 0 !important; padding: 0 !important; }
+.date-header{ margin: 0 0 8px !important; }
+.blog-pager{ background: none !important; }
+.blog-pager a{ background: transparent !important; }
+.post-footer{ border-color: transparent !important; }
+.sidebar .ReportAbuse{ background: none !important; border: 0 !important; padding: 0 !important; transform: none; white-space: nowrap; }
+.sidebar .ReportAbuse h3{ font-size: .75em !important; font-weight: normal; margin: 0; }
+.comments h4, #comments h4, .comments h4 a{ font-family: var(--font-title) !important; font-size: 1em !important; font-weight: normal !important; color: var(--accent) !important; margin: .4em 0 !important; }
+#comments{ border-top: 2px dashed var(--ink); margin-top: 24px !important; padding-top: 14px !important; }
+/* Blogger repeats your posts under the list. Delete this line to bring that back. */
+.main .FeaturedPost, .main .PopularPosts{ display: none; }
+body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference){
+  .Header h1, h3.post-title{ animation: cp-wobble 3s ease-in-out infinite alternate; transform-origin: left center; }
+}
+@keyframes cp-wobble{ from{ transform: rotate(calc(var(--wobble) * -1)); } to{ transform: rotate(var(--wobble)); } }
+
+/* ==========================================================
+   VOICE SYSTEM · Winter Camp Day 2
+   ----------------------------------------------------------
+   Paste this whole block into Blogger:
+   Theme → Customize → Advanced → Add CSS
+   (fallback: Layout → Add a Gadget → HTML/JavaScript, wrapped in a style tag)
+
+   Then, in a post (HTML view), wrap words in a voice:
+     <span class="v-whisper">i never said that</span>
+
+   Every class starts with "v-" so it never collides with the theme.
+   Colors come from the control panel (--ink, --accent, --paper)
+   if you have it; otherwise the fallback after the comma is used.
+   ========================================================== */
+
+/* Handwriting font. If it doesn't load, the fallback fonts are used.
+   Want another hand? Browse fonts.google.com → "Handwriting" and swap the name. */
+
+
+/* ---- WHISPER · tiny, faint, tight -------------------------
+   For things you almost didn't say. */
+.v-whisper{
+  font-size: 0.72em;
+  opacity: 0.55;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+/* ---- SHOUT · huge, bold, slightly tilted ------------------
+   For the one sentence that matters. Use once per post, max. */
+.v-shout{
+  display: inline-block;
+  font-size: 2.2em;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  color: var(--accent, #d4145a);
+}
+
+/* ---- ASIDE · a note hanging in the margin -----------------
+   Put it at the START of the paragraph it comments on.
+   Wide screens: floats right like a margin note.
+   Phones: becomes an indented note so nothing overflows. */
+.v-aside{
+  display: block;
+  float: right;
+  clear: right;
+  width: 11em;
+  margin: 0.2em 0 0.8em 1.2em;
+  padding-left: 0.6em;
+  border-left: 2px solid var(--accent, #d4145a);
+  font-size: 0.8em;
+  font-style: italic;
+  line-height: 1.35;
+  transform: rotate(1deg);
+}
+@media (max-width: 700px){
+  .v-aside{ float: none; width: auto; margin: 0.5em 0 0.5em 1em; transform: none; }
+}
+
+/* ---- CROSSED OUT · deleted, but still readable ------------
+   For the thing you meant before you corrected yourself. */
+.v-crossed{
+  text-decoration: line-through;
+  text-decoration-color: var(--accent, #d4145a);
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+}
+
+/* ---- REDACTED · blacked out until you hover (or tap) ------ */
+.v-redacted{
+  background: var(--ink, #1a1a1a);
+  color: transparent;
+  border-radius: 2px;
+  transition: color .3s, background .3s;
+  cursor: help;
+}
+.v-redacted:hover,
+.v-redacted:active,
+.v-redacted:focus{
+  background: transparent;
+  color: inherit;
+}
+
+/* ---- SECRET · hidden until clicked ------------------------
+   This one is not a <span>, it's a <details> box:
+   <details class="v-secret"><summary>don't open this</summary>
+     the secret goes here
+   </details> */
+.v-secret{
+  margin: 1em 0;
+  padding: 0.4em 0.8em;
+  border: 1px dashed var(--ink, #1a1a1a);
+}
+.v-secret summary{
+  cursor: pointer;
+  font-style: italic;
+  opacity: 0.7;
+}
+.v-secret[open] summary{ margin-bottom: 0.5em; }
+
+/* ---- HANDWRITTEN · in a handwriting font ------------------ */
+.v-hand{
+  font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font-size: 1.35em;
+  line-height: 1.1;
+}
+
+/* ---- BAD SIGNAL · glitching -------------------------------
+   Moves only for people who haven't turned off animations. */
+.v-glitch{
+  display: inline-block;
+  text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff;
+}
+@media (prefers-reduced-motion: no-preference){
+  .v-glitch{ animation: v-glitch 1.8s infinite steps(1); }
+}
+@keyframes v-glitch{
+  0%,100% { transform: none;                text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff; }
+  92%     { transform: translate(-2px,1px) skewX(8deg);  text-shadow: -3px 0 #ff004c, 3px 0 #00e5ff; }
+  95%     { transform: translate(2px,-1px);  opacity: .6; }
+  97%     { transform: translate(-1px,0) skewX(-6deg); clip-path: inset(30% 0 20% 0); }
+}
+
+/* ---- SOMEONE ELSE · another person's words ----------------
+   Change the color to give each person their own. */
+.v-other{
+  color: #2f6fdb;
+  font-style: italic;
+}
+.v-other::before{ content: "— "; opacity: .5; }</script>
+<script>
+const SERIF="Georgia, 'Songti SC', serif",MONO="'Courier New', monospace",SANS="'Helvetica Neue', Arial, 'PingFang SC', sans-serif",COMIC="'Comic Sans MS', 'Kaiti SC', cursive",TIMES="'Times New Roman', 'Songti SC', serif";
+const FONTS={Georgia:SERIF,Typewriter:MONO,Clean:SANS,Comic:COMIC,Times:TIMES};
+const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5]];
+const P={
+'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0],
+'rainy night':['#10182b','#1a2540','#c9d6ea','#7fb2ff',SERIF,TIMES,17,2,0,.15,0],
+'photocopy shop':['#d9d9d6','#f3f3f0','#111111','#111111',MONO,MONO,15,0,-1.5,.4,0],
+'candy':['#ffd6ea','#fffbe6','#5a2a6b','#e0218a',COMIC,COMIC,18,26,2,0,2],
+'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0]};
+const base=document.getElementById('css').textContent,knobs=document.getElementById('knobs'),I={};
+for(const [n,name,t,min,max,step] of K){
+ const l=document.createElement('label');l.append(name);
+ const e=document.createElement(t==='font'?'select':'input');
+ if(t==='font')for(const f in FONTS)e.add(new Option(f,FONTS[f]));
+ else if(t==='color')e.type='color';else Object.assign(e,{type:'range',min,max,step});
+ e.oninput=draw;I[n]=e;l.append(e);knobs.append(l);
+}
+function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+I[n].value+u+';');}return s;}
+const post=(t,b)=>`<div class="date-outer"><h2 class="date-header"><span>Sunday, December 21</span></h2><div class="post-outer"><h3 class="post-title"><a href="#">${t}</a></h3><div class="post-body">${b}</div></div></div>`;
+const view=document.getElementById('view');
+view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description">things I took and never posted</p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
+// the preview's links are fake: without this, a click loads the tuner inside itself
+view.onload=()=>{view.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});draw();};
+function draw(){const s=view.contentDocument&&view.contentDocument.getElementById('live');if(s)s.textContent=css();}
+function preset(v){K.forEach(([n],i)=>I[n].value=v[i]);draw();}
+for(const n in P){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>preset(P[n]);document.getElementById('presets').append(b);}
+preset(P.notebook);
+document.getElementById('copy').onclick=async e=>{const b=e.target,t=css();let ok=true;
+ try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+ b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>b.textContent='Copy CSS',1500)};
+</script></body></html>

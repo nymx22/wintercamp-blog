@@ -1,0 +1,133 @@
+/* ==========================================================
+   VOICE SYSTEM · Winter Camp Day 2
+   ----------------------------------------------------------
+   Paste this whole block into Blogger:
+   Theme → Customize → Advanced → Add CSS
+   (fallback: Layout → Add a Gadget → HTML/JavaScript, wrapped in <style> … </style>)
+
+   Then, in a post (HTML view), wrap words in a voice:
+     <span class="v-whisper">i never said that</span>
+
+   Every class starts with "v-" so it never collides with the theme.
+   Colors come from the control panel (--ink, --accent, --paper)
+   if you have it; otherwise the fallback after the comma is used.
+   ========================================================== */
+
+/* Handwriting font. If it doesn't load, the fallback fonts are used.
+   Want another hand? Browse fonts.google.com → "Handwriting" and swap the name. */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap');
+
+
+/* ---- WHISPER · tiny, faint, tight -------------------------
+   For things you almost didn't say. */
+.v-whisper{
+  font-size: 0.72em;
+  opacity: 0.55;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+/* ---- SHOUT · huge, bold, slightly tilted ------------------
+   For the one sentence that matters. Use once per post, max. */
+.v-shout{
+  display: inline-block;
+  font-size: 2.2em;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  color: var(--accent, #d4145a);
+}
+
+/* ---- ASIDE · a note hanging in the margin -----------------
+   Put it at the START of the paragraph it comments on.
+   Wide screens: floats right like a margin note.
+   Phones: becomes an indented note so nothing overflows. */
+.v-aside{
+  display: block;
+  float: right;
+  clear: right;
+  width: 11em;
+  margin: 0.2em 0 0.8em 1.2em;
+  padding-left: 0.6em;
+  border-left: 2px solid var(--accent, #d4145a);
+  font-size: 0.8em;
+  font-style: italic;
+  line-height: 1.35;
+  transform: rotate(1deg);
+}
+@media (max-width: 700px){
+  .v-aside{ float: none; width: auto; margin: 0.5em 0 0.5em 1em; transform: none; }
+}
+
+/* ---- CROSSED OUT · deleted, but still readable ------------
+   For the thing you meant before you corrected yourself. */
+.v-crossed{
+  text-decoration: line-through;
+  text-decoration-color: var(--accent, #d4145a);
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+}
+
+/* ---- REDACTED · blacked out until you hover (or tap) ------ */
+.v-redacted{
+  background: var(--ink, #1a1a1a);
+  color: transparent;
+  border-radius: 2px;
+  transition: color .3s, background .3s;
+  cursor: help;
+}
+.v-redacted:hover,
+.v-redacted:active,
+.v-redacted:focus{
+  background: transparent;
+  color: inherit;
+}
+
+/* ---- SECRET · hidden until clicked ------------------------
+   This one is not a <span>, it's a <details> box:
+   <details class="v-secret"><summary>don't open this</summary>
+     the secret goes here
+   </details> */
+.v-secret{
+  margin: 1em 0;
+  padding: 0.4em 0.8em;
+  border: 1px dashed var(--ink, #1a1a1a);
+}
+.v-secret summary{
+  cursor: pointer;
+  font-style: italic;
+  opacity: 0.7;
+}
+.v-secret[open] summary{ margin-bottom: 0.5em; }
+
+/* ---- HANDWRITTEN · in a handwriting font ------------------ */
+.v-hand{
+  font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font-size: 1.35em;
+  line-height: 1.1;
+}
+
+/* ---- BAD SIGNAL · glitching -------------------------------
+   Moves only for people who haven't turned off animations. */
+.v-glitch{
+  display: inline-block;
+  text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff;
+}
+@media (prefers-reduced-motion: no-preference){
+  .v-glitch{ animation: v-glitch 1.8s infinite steps(1); }
+}
+@keyframes v-glitch{
+  0%,100% { transform: none;                text-shadow: 2px 0 #ff004c, -2px 0 #00e5ff; }
+  92%     { transform: translate(-2px,1px) skewX(8deg);  text-shadow: -3px 0 #ff004c, 3px 0 #00e5ff; }
+  95%     { transform: translate(2px,-1px);  opacity: .6; }
+  97%     { transform: translate(-1px,0) skewX(-6deg); clip-path: inset(30% 0 20% 0); }
+}
+
+/* ---- SOMEONE ELSE · another person's words ----------------
+   Change the color to give each person their own. */
+.v-other{
+  color: #2f6fdb;
+  font-style: italic;
+}
+.v-other::before{ content: "— "; opacity: .5; }
