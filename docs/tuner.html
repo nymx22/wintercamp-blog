@@ -33,6 +33,7 @@ iframe{width:100%;flex:1;border:0;background:#fff}
   --font-body: Georgia, 'Songti SC', serif;
   --font-title: 'Courier New', monospace;
   --size: 17px;        /* text size: 14px to 24px */
+  --edge: 2px;         /* border around posts and sidebar boxes: 0px to 12px */
   --radius: 4px;       /* corners: 0px to 40px */
   --tilt: 0deg;        /* sidebar tilt: -4deg to 4deg */
   --grain: 0;          /* film grain: 0 to 0.5 */
@@ -46,11 +47,14 @@ body{ color: var(--ink) !important; font-family: var(--font-body) !important; fo
 .content-outer{ position: relative; z-index: 1; }
 .Header h1, .Header h1 a, h3.post-title, h3.post-title a{ font-family: var(--font-title) !important; color: var(--accent) !important; }
 .Header .description, .date-header, .date-header span, .post-footer{ color: var(--ink) !important; background: transparent !important; opacity: .7; }
-.post-outer{ background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 20px 24px !important; margin-bottom: 24px !important; }
+.post-outer{ background: var(--paper) !important; border: var(--edge) solid var(--ink) !important; border-radius: var(--radius); padding: 20px 24px !important; margin-bottom: 24px !important; }
 .post-body{ font-family: var(--font-body) !important; font-size: var(--size) !important; line-height: 1.65; }
 .post-body img{ max-width: 100%; height: auto; border-radius: var(--radius); }
+/* Blogger puts a white edge around pictures. This takes it off. */
+.post-body img, .Image img{ padding: 0; border: 0; background: none; box-shadow: none; }
+.Image img{ max-width: 100%; height: auto; }
 a, a:visited{ color: var(--accent) !important; }
-.sidebar .widget{ background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 12px 14px !important; margin: 0 0 18px !important; transform: rotate(var(--tilt)); }
+.sidebar .widget{ background: var(--paper) !important; color: var(--ink) !important; border: var(--edge) solid var(--ink) !important; border-radius: var(--radius); padding: 12px 14px !important; margin: 0 0 18px !important; transform: rotate(var(--tilt)); }
 .sidebar .widget:nth-child(even){ transform: rotate(calc(var(--tilt) * -1)); }
 .sidebar .widget h2{ font-family: var(--font-title) !important; color: var(--accent) !important; font-size: 1.05em !important; margin: 0 0 .5em !important; }
 .date-header, .date-header span{ font-family: var(--font-title) !important; letter-spacing: 0 !important; padding: 0 !important; }
@@ -240,13 +244,13 @@ async function getFont(n){
  if(f.length===1)f=f.map(x=>x.replace(/font-weight:[^;]+;/,'font-weight: 100 900;')); // only one weight exists: don't fake a bold
  return FACES[n]=f.join('\n');
 }
-const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5]];
+const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5],['edge','Border','px',0,12,1]];
 const P={
-'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0],
-'rainy night':['#10182b','#1a2540','#c9d6ea','#7fb2ff',SERIF,TIMES,17,2,0,.15,0],
-'photocopy shop':['#d9d9d6','#f3f3f0','#111111','#111111',MONO,MONO,15,0,-1.5,.4,0],
-'candy':['#ffd6ea','#fffbe6','#5a2a6b','#e0218a',COMIC,COMIC,18,26,2,0,2],
-'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0]};
+'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0,2],
+'rainy night':['#10182b','#1a2540','#c9d6ea','#7fb2ff',SERIF,TIMES,17,2,0,.15,0,2],
+'photocopy shop':['#d9d9d6','#f3f3f0','#111111','#111111',MONO,MONO,15,0,-1.5,.4,0,2],
+'candy':['#ffd6ea','#fffbe6','#5a2a6b','#e0218a',COMIC,COMIC,18,26,2,0,2,2],
+'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0,2]};
 const base=document.getElementById('css').textContent,knobs=document.getElementById('knobs'),I={};
 for(const [n,name,t,min,max,step] of K){
  const l=document.createElement('label');l.append(name);

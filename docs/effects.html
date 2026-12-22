@@ -43,6 +43,7 @@ pre{margin:8px 0 0;padding:12px;background:var(--lav);font:12px/1.5 "Courier New
   --font-body: Georgia, 'Songti SC', serif;
   --font-title: 'Courier New', monospace;
   --size: 17px;        /* text size: 14px to 24px */
+  --edge: 2px;         /* border around posts and sidebar boxes: 0px to 12px */
   --radius: 4px;       /* corners: 0px to 40px */
   --tilt: 0deg;        /* sidebar tilt: -4deg to 4deg */
   --grain: 0;          /* film grain: 0 to 0.5 */
@@ -56,11 +57,14 @@ body{ color: var(--ink) !important; font-family: var(--font-body) !important; fo
 .content-outer{ position: relative; z-index: 1; }
 .Header h1, .Header h1 a, h3.post-title, h3.post-title a{ font-family: var(--font-title) !important; color: var(--accent) !important; }
 .Header .description, .date-header, .date-header span, .post-footer{ color: var(--ink) !important; background: transparent !important; opacity: .7; }
-.post-outer{ background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 20px 24px !important; margin-bottom: 24px !important; }
+.post-outer{ background: var(--paper) !important; border: var(--edge) solid var(--ink) !important; border-radius: var(--radius); padding: 20px 24px !important; margin-bottom: 24px !important; }
 .post-body{ font-family: var(--font-body) !important; font-size: var(--size) !important; line-height: 1.65; }
 .post-body img{ max-width: 100%; height: auto; border-radius: var(--radius); }
+/* Blogger puts a white edge around pictures. This takes it off. */
+.post-body img, .Image img{ padding: 0; border: 0; background: none; box-shadow: none; }
+.Image img{ max-width: 100%; height: auto; }
 a, a:visited{ color: var(--accent) !important; }
-.sidebar .widget{ background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; border-radius: var(--radius); padding: 12px 14px !important; margin: 0 0 18px !important; transform: rotate(var(--tilt)); }
+.sidebar .widget{ background: var(--paper) !important; color: var(--ink) !important; border: var(--edge) solid var(--ink) !important; border-radius: var(--radius); padding: 12px 14px !important; margin: 0 0 18px !important; transform: rotate(var(--tilt)); }
 .sidebar .widget:nth-child(even){ transform: rotate(calc(var(--tilt) * -1)); }
 .sidebar .widget h2{ font-family: var(--font-title) !important; color: var(--accent) !important; font-size: 1.05em !important; margin: 0 0 .5em !important; }
 .date-header, .date-header span{ font-family: var(--font-title) !important; letter-spacing: 0 !important; padding: 0 !important; }

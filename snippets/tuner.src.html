@@ -54,13 +54,13 @@ async function getFont(n){
  if(f.length===1)f=f.map(x=>x.replace(/font-weight:[^;]+;/,'font-weight: 100 900;')); // only one weight exists: don't fake a bold
  return FACES[n]=f.join('\n');
 }
-const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5]];
+const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5],['edge','Border','px',0,12,1]];
 const P={
-'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0],
-'rainy night':['#10182b','#1a2540','#c9d6ea','#7fb2ff',SERIF,TIMES,17,2,0,.15,0],
-'photocopy shop':['#d9d9d6','#f3f3f0','#111111','#111111',MONO,MONO,15,0,-1.5,.4,0],
-'candy':['#ffd6ea','#fffbe6','#5a2a6b','#e0218a',COMIC,COMIC,18,26,2,0,2],
-'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0]};
+'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0,2],
+'rainy night':['#10182b','#1a2540','#c9d6ea','#7fb2ff',SERIF,TIMES,17,2,0,.15,0,2],
+'photocopy shop':['#d9d9d6','#f3f3f0','#111111','#111111',MONO,MONO,15,0,-1.5,.4,0,2],
+'candy':['#ffd6ea','#fffbe6','#5a2a6b','#e0218a',COMIC,COMIC,18,26,2,0,2,2],
+'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0,2]};
 const base=document.getElementById('css').textContent,knobs=document.getElementById('knobs'),I={};
 for(const [n,name,t,min,max,step] of K){
  const l=document.createElement('label');l.append(name);
