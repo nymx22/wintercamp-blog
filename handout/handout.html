@@ -73,6 +73,7 @@
 <li><b>Any font by name...</b> takes any name from <a href="https://fonts.google.com" target="_blank">fonts.google.com</a>, or a font installed on your computer. If it's only on your computer, visitors without it will see Georgia.</li>
 <li><b>My own font file...</b> puts a small font file inside your CSS, so everyone sees it. Use fonts you're allowed to share.</li>
 </ul></li>
+<li><b>Wallpaper</b> puts a pattern, your own picture or a GIF behind your blog. A small picture repeats, a photo fills the screen. The tuner remembers your choices on this computer, so you can come back and change one thing.</li>
 <li>In Blogger, click <b>Theme</b>, then <b>Customize</b>, then <b>Advanced</b>.</li>
 <li>Click the dropdown under Advanced. It probably says <b>Page Text</b>. Scroll to the bottom of the list and choose <b>Add CSS</b>.</li>
 <li>Paste into the empty box. The preview changes right away.</li>
@@ -161,7 +162,6 @@
 <!-- ===== WHERE TO FIND THINGS ===== -->
 <style>
 #sites td:first-child{width:9.5em;overflow-wrap:normal;word-break:normal}
-#texture{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:12px 14px;background:#fff;border:1px solid}
 @media(max-width:600px){#sites td{display:block;width:auto!important}#sites td:first-child{border-bottom:0;padding-bottom:0}#sites td+td{border-top:0}#sites tr,#sites tbody,#sites th{display:block}}
 </style>
 <h2 id="find">Where to find things</h2>
@@ -197,17 +197,7 @@
 <li><b>A GIF or a blinkie in your sidebar:</b> save it, then click <b>Layout</b>, <b>Add a Gadget</b>, <b>Image</b>, and upload it. Leave the caption empty if you don't want words under it.</li>
 <li><b>A blinkie or a decoration on a post:</b> use <b>+ picture</b> or <b>+ frame</b> in <a href="../snippets/voices-demo.html" target="_blank">Voices</a>. See step 8.</li>
 <li><b>A font:</b> open the <a href="../snippets/tuner.html" target="_blank">Blog tuner</a>, choose <b>My own font file...</b> at the bottom of a font list, and pick the .ttf or .otf file. DaFont gives you a .zip, so open that first.</li>
-<li><b>A background:</b> paste the line below at the very end of your Add CSS box, after everything from the Blog tuner. To use another pattern, change <b>stardust</b> to its name, in small letters with a - between words. If you paste new CSS from the tuner later, add this line again.
-<pre id="texture">body, .body-fauxcolumn-outer, .body-fauxcolumn-outer *{ background: var(--bg) url("https://www.transparenttextures.com/patterns/stardust.png") !important; }</pre>
-<button type="button" class="ui-btn" id="copytexture">Copy this line</button></li>
+<li><b>A background:</b> use <b>Wallpaper</b> in the <a href="../snippets/tuner.html" target="_blank">Blog tuner</a>. See step 6. For a pattern from Transparent Textures that isn't in the list, right-click the pattern's download button, copy the link, and paste it under <b>Link to a picture...</b></li>
 <li><b>Something that runs outside code:</b> try it on a test blog first. If your blog acts strangely, remove that gadget.</li>
 </ul>
-<script>
-document.getElementById("copytexture").onclick = async e => {
-  const code = document.getElementById("texture"), b = e.target;
-  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Copied"; }
-  catch { getSelection().selectAllChildren(code); b.textContent = "Selected. Now press Cmd+C or Ctrl+C"; }
-  setTimeout(() => b.textContent = "Copy this line", 2500);
-};
-</script>
 </main></body></html>
