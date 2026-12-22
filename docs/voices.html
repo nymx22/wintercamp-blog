@@ -30,7 +30,14 @@
   .voice pre{ margin:12px 16px 16px 0; padding:12px 78px 12px 14px; background:var(--lav); font:14px/1.5 "Courier New",monospace; white-space:pre-wrap; overflow-wrap:anywhere; position:relative; }
   .voice code{ font-weight:400; }
   .copy{ position:absolute; top:8px; right:8px; font:600 13px var(--sans); background:var(--ui); color:#fff; border:0; padding:5px 10px; cursor:pointer; }
-  @media (max-width:700px){ .voice, .desk{ grid-template-columns:1fr; } .desk textarea{ border-right:0; border-bottom:1px solid var(--grey); } .voice pre{ margin-left:16px; } }
+  .add{ margin-top:-6px; }
+  .tray{ margin:0 0 18px; padding:14px 20px; background:var(--white); border:1px solid var(--grey); }
+  .tray[hidden]{ display:none; }
+  .tray label{ display:grid; grid-template-columns:200px 1fr; gap:10px; align-items:center; margin:8px 0; }
+  .tray input, .tray select{ font:inherit; min-width:0; width:100%; padding:5px 8px; }
+  .tray p{ margin:10px 0; } .tray summary{ cursor:pointer; }
+  .quiet{ background:var(--white); color:var(--ui); } .quiet:hover{ color:#fff; }
+  @media (max-width:700px){ .tray label{ grid-template-columns:1fr; gap:2px; } .voice, .desk{ grid-template-columns:1fr; } .desk textarea{ border-right:0; border-bottom:1px solid var(--grey); } .voice pre{ margin-left:16px; } }
 </style>
 </head>
 <body>
@@ -41,6 +48,22 @@
 
   <p><b>Select some words, then click a voice.</b> Or type the tags yourself.</p>
   <div class="btns" id="btns"></div>
+  <div class="btns add"><button type="button" data-open="music" aria-expanded="false">+ music</button><button type="button" data-open="picture" aria-expanded="false">+ picture</button></div>
+  <form class="tray" id="music" hidden>
+    <label>Link to an mp3 <input name="url" type="text" placeholder="https://.../song.mp3" autocomplete="off"></label>
+    <label>Name of the song <input name="title" type="text" autocomplete="off"></label>
+    <p><button class="ui-btn" type="submit">Add it</button> <button class="ui-btn quiet" type="button" id="sidecopy">Copy it for my sidebar</button> <span role="status"></span></p>
+    <details><summary>Where do I get a link?</summary>
+      <p><b>Free old music:</b> find something on <a href="https://archive.org/details/audio" target="_blank">archive.org</a>. Under Download Options, open an <b>MP3</b> option such as VBR MP3, then right-click a song and copy the link. It ends in <b>.mp3</b>.</p>
+      <p><b>Your own file:</b> put it in Dropbox, click Share, copy the link and paste it here.</p>
+      <p>Google Drive, Spotify and YouTube links won't work here. Your blog is public, so use music you made or are allowed to share.</p></details>
+  </form>
+  <form class="tray" id="picture" hidden>
+    <label>Picture <input name="file" type="file" accept="image/*"></label>
+    <label>Look <select name="look"><option value="polaroid">polaroid</option><option value="taped">taped</option><option value="crooked">crooked</option><option value="plain">plain</option></select></label>
+    <label>Caption, if you want one <input name="cap" type="text" autocomplete="off"></label>
+    <p><button class="ui-btn" type="submit">Add it</button> <span role="status"></span></p>
+  </form>
   <div class="desk window">
     <textarea id="src" spellcheck="false" aria-label="Your writing"></textarea>
     <div class="out" id="out" aria-label="Preview"></div>
@@ -97,12 +120,17 @@ const START = `I left the party early.
 I said I was tired.
 
 <span class="v-shout">I wasn't tired.</span>`;
+// Music and pictures are long pieces of code, so the desk shows [music 1] or [picture 1] in their place.
+let media = {};
+try { media = JSON.parse(localStorage.getItem("voices-media")) || {}; } catch {}
+const fill = t => t.replace(/\[((?:music|picture) \d+)\]/g, (all, k) => media[k] || all);
 // Blank line = new paragraph, line break = <br>. Text that already has <p> or <br> is left alone.
-function toHTML(t){
+function toHTML(t){ return fill(wrap(t)); }
+function wrap(t){
   if (/<(p|br|div)\b/i.test(t)) return t.trim();
   return t.trim().split(/\n\s*\n/).map(x => {
     x = x.trim().replace(/\n/g, "<br>\n");
-    return /^<details/i.test(x) ? x : `<p>${x}</p>`;
+    return /^(<details|\[(music|picture) \d+\]$)/i.test(x) ? x : `<p>${x}</p>`;
   }).join("\n");
 }
 function check(t){
@@ -136,6 +164,77 @@ for (const [cls] of VOICES){
   b.textContent = cls.slice(2); b.onmousedown = e => e.preventDefault(); b.onclick = () => say(cls);
   document.getElementById("btns").append(b);
 }
+const esc = x => x.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+function place(kind, html){
+  let n = 1; while (media[`${kind} ${n}`] && src.value.includes(`[${kind} ${n}]`)) n++;
+  media[`${kind} ${n}`] = html;
+  try { localStorage.setItem("voices-media", JSON.stringify(media)); } catch {}
+  const at = src.selectionEnd, text = `\n\n[${kind} ${n}]\n\n`;
+  src.focus(); src.setSelectionRange(at, at);
+  if (!document.execCommand("insertText", false, text)) src.setRangeText(text, at, at, "end");
+  draw();
+}
+for (const b of document.querySelectorAll("[data-open]")) b.onclick = () => {
+  const f = document.getElementById(b.dataset.open); f.hidden = !f.hidden; b.setAttribute("aria-expanded", !f.hidden);
+};
+
+/* music: tidy the link, make sure it really plays, then build the player */
+function songLink(x){
+  let u; try { u = new URL(x.trim()); } catch { throw "Paste the whole link, starting with https://"; }
+  if (u.protocol === "http:") u.protocol = "https:";
+  if (u.protocol !== "https:") throw "Paste a link that starts with https://";
+  const h = u.hostname;
+  if (/(^|\.)(spotify\.com|youtube\.com|youtu\.be|soundcloud\.com|music\.apple\.com)$/.test(h)) throw "That's a page with a player, not an mp3 file. See below for where to get a link.";
+  if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) throw "Google Drive won't play on a blog. Put the file in Dropbox instead.";
+  if (/(^|\.)archive\.org$/.test(h) && u.pathname.startsWith("/details/")) throw "Almost. On that page, open an MP3 option under Download Options and copy the link of one song.";
+  if (/(^|\.)dropbox\.com$/.test(h)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
+  return u.href;
+}
+const plays = url => new Promise((ok, no) => {
+  const a = new Audio(), stop = setTimeout(() => done(false), 12000);
+  const done = good => { clearTimeout(stop); a.onloadedmetadata = a.onerror = null; a.removeAttribute("src"); good ? ok() : no("That link doesn't play. Open it in a new tab: you should hear the song and nothing else."); };
+  a.onloadedmetadata = () => done(true); a.onerror = () => done(false);
+  a.preload = "metadata"; a.src = url;
+});
+async function player(){
+  const f = document.getElementById("music"), url = songLink(f.url.value);
+  f.querySelector("[role=status]").textContent = "Listening...";
+  await plays(url);
+  // the colors come from the person's own blog
+  return `<figure style="margin:1.2em 0;padding:12px 16px;border:2px dashed var(--accent,#d4145a);background:var(--paper,#fffdf7);color:var(--ink,#1a1a1a);text-align:center"><figcaption style="margin-bottom:8px">&#9835; ${esc(f.title.value.trim()) || "now playing"}</figcaption><audio controls loop preload="none" style="width:100%" src="${esc(url)}"></audio></figure>`;
+}
+async function tryMusic(then){
+  const say = document.querySelector("#music [role=status]");
+  try { const html = await player(); say.textContent = await then(html); }
+  catch (e) { say.textContent = typeof e === "string" ? e : "Something went wrong. Try again."; }
+}
+document.getElementById("music").onsubmit = e => { e.preventDefault(); tryMusic(html => { place("music", html); return "Added."; }); };
+document.getElementById("sidecopy").onclick = () => tryMusic(async html => { await navigator.clipboard.writeText(html); return "Copied. Paste it in Layout, Add a Gadget, HTML/JavaScript."; });
+
+/* pictures: shrunk here and kept inside the post, so there is nothing to upload */
+async function shrink(file){
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    img.src = url; await img.decode();
+    const k = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const webp = c.toDataURL("image/webp", .8);
+    return webp.startsWith("data:image/webp") ? webp : c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", .8);
+  } finally { URL.revokeObjectURL(url); }
+}
+const LOOKS = { plain:"", crooked:"transform:rotate(-3deg);",
+  taped:"transform:rotate(1.5deg);padding-top:14px;",
+  polaroid:"transform:rotate(-2deg);background:#fff;color:#1a1a1a;padding:12px 12px 16px;box-shadow:0 3px 14px rgba(0,0,0,.3);" };
+document.getElementById("picture").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, say = f.querySelector("[role=status]"), file = f.file.files[0], look = f.look.value, cap = f.cap.value.trim();
+  if (!file) { say.textContent = "Choose a picture first."; return; }
+  let data; try { data = await shrink(file); } catch { say.textContent = "That one didn't open. Try a PNG or JPG."; return; }
+  const tape = look === "taped" ? '<span style="position:absolute;top:0;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(255,236,150,.8);transform:rotate(-4deg)"></span>' : "";
+  place("picture", `<figure style="position:relative;display:table;max-width:min(100%,420px);margin:1.6em auto;${LOOKS[look]}"><img src="${data}" alt="${esc(cap)}" style="display:block;max-width:100%;height:auto;border:0;padding:0;box-shadow:none">${tape}${cap ? `<figcaption style="text-align:center;margin-top:8px">${esc(cap)}</figcaption>` : ""}</figure>`);
+  say.textContent = "Added."; f.reset();
+};
 try { src.value = localStorage.getItem("voices-draft") || START; } catch { src.value = START; }
 src.oninput = draw; draw();
 document.getElementById("copyall").onclick = async e => {
