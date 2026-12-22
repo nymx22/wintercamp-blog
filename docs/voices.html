@@ -133,6 +133,18 @@ for (const [cls] of VOICES){
   b.textContent = cls.slice(2); b.onmousedown = e => e.preventDefault(); b.onclick = () => say(cls);
   document.getElementById("btns").append(b);
 }
+const LISTS = ["10 things that happened to me this year", "10 things I wish had happened to me this year", "10 things I wish for next year"]
+  .map(x => x + "\n\n1. \n2. \n3. \n4. \n5. \n6. \n7. \n8. \n9. \n10. ").join("\n\n\n");
+{
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "+ three lists";
+  b.onclick = () => { // adds at the end, so nothing already written is lost
+    const at = src.value.trim() ? src.value.length : 0, add = (at ? "\n\n" : "") + LISTS;
+    src.focus(); src.setSelectionRange(at, src.value.length);
+    if (!document.execCommand("insertText", false, add)) src.setRangeText(add, at, src.value.length, "end");
+    draw();
+  };
+  document.getElementById("btns").append(b);
+}
 try { src.value = localStorage.getItem("voices-draft") || START; } catch { src.value = START; }
 src.oninput = draw; draw();
 document.getElementById("copyall").onclick = async e => {
