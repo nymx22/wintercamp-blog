@@ -16,14 +16,17 @@ input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{he
 .any{margin:-2px 0 10px 104px;font-size:13px}.any[hidden]{display:none}.any span{display:block;margin:4px 0}.any [hidden]{display:none}.any button{font:600 13px var(--sans);margin-top:6px;border:2px solid var(--ui);background:var(--white);color:var(--ui);padding:4px 8px;cursor:pointer}
 #copy{width:100%;margin-top:12px}
 .window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
-.window::before{flex:none}
+.window::before{flex:none}.window{overflow:hidden}
+#wallbox label{grid-template-columns:78px 1fr;margin:6px 0}#wallmove[hidden],#wallsizerow[hidden]{display:none}
 iframe{width:100%;flex:1;border:0;background:#fff}
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto;padding:14px 20px 30px 14px}}
 </style></head><body>
 <form onsubmit="return false"><a class="home" href="index.html">← All pages</a>
 <h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
 <label>Wallpaper<select id="wall"><option value="">just the background color</option><optgroup label="Patterns on your color" id="pats"></optgroup><optgroup label="More"><option value="file">My own picture or GIF...</option><option value="link">Link to a picture...</option></optgroup></select></label>
-<div class="any" id="wallbox" hidden><input type="file" id="wallfile" accept="image/*" aria-label="Wallpaper file"><input type="text" id="walllink" placeholder="https://.../picture.jpg" aria-label="Link to a picture"><label id="wallfitrow">Show it<select id="wallfit"><option value="repeat">small, repeated</option><option value="cover">filling the screen</option></select></label></div>
+<div class="any" id="wallbox" hidden><input type="file" id="wallfile" accept="image/*" aria-label="Wallpaper file"><input type="text" id="walllink" placeholder="https://.../picture.jpg" aria-label="Link to a picture"><label id="wallfitrow">Show it<select id="wallfit"><option value="repeat">small, repeated</option><option value="cover">filling the screen</option><option value="once">once, any size</option></select></label>
+<div id="wallmove"><label id="wallsizerow">Size<input type="range" id="wallsize" min="10" max="200" value="60"></label><label>Left, right<input type="range" id="wallx" min="0" max="100" value="50"></label><label>Up, down<input type="range" id="wally" min="0" max="100" value="50"></label></div></div>
+<label id="widerow">Preview<select id="wide"><option value="">close up</option><option value="1440">like a laptop screen</option></select></label>
 <div class="any" id="wallsaybox"><span id="wallsay" role="status"></span></div><datalist id="local"></datalist>
 <button id="copy" class="ui-btn" type="button">Copy CSS</button></form>
 <div class="window"><iframe id="view" title="Blog preview"></iframe></div>
@@ -310,7 +313,7 @@ function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'
  return (faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s)+wallCss();}
 // Wallpaper. A file is shrunk and travels inside the CSS, like the fonts do.
 const PATS={Stardust:'stardust',Cubes:'cubes','Paper fibers':'paper-fibers',Diamonds:'diagmonds',Checkered:'checkered-pattern',Arabesque:'arabesque',Linen:'black-linen',Woven:'woven',Food:'food'};
-const wall=document.getElementById('wall'),wallFit=document.getElementById('wallfit'),wallFile=document.getElementById('wallfile'),wallLink=document.getElementById('walllink'),wallSay=t=>document.getElementById('wallsay').textContent=t;
+const wall=document.getElementById('wall'),wallFit=document.getElementById('wallfit'),wallFile=document.getElementById('wallfile'),wallLink=document.getElementById('walllink'),wallX=document.getElementById('wallx'),wallY=document.getElementById('wally'),wallSize=document.getElementById('wallsize'),wallSay=t=>document.getElementById('wallsay').textContent=t;
 for(const n in PATS)document.getElementById('pats').append(new Option(n,PATS[n]));
 const WALL_MAX=150*1024;let wallData='';
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b);});
@@ -321,9 +324,10 @@ function wallUrl(){
 }
 function wallCss(){
  const u=wallUrl();if(!u)return '';
- const own=wall.value==='file'||wall.value==='link',fill=own&&wallFit.value==='cover';
+ const own=wall.value==='file'||wall.value==='link',at=`${wallX.value}% ${wallY.value}%`,
+  how=!own||wallFit.value==='repeat'?'':` ${at} / ${wallFit.value==='cover'?'cover':wallSize.value+'% auto'} no-repeat fixed`;
  return `\n/* Your wallpaper */
-body{ background: var(--bg) url("${u}")${fill?' center / cover no-repeat fixed':''} !important; }
+body{ background: var(--bg) url("${u}")${how} !important; }
 .body-fauxcolumn-outer, .body-fauxcolumn-outer *{ background: transparent !important; }
 `+(own?`/* paper behind the words that sit on the wallpaper */
 .Header h1, .date-header span, .blog-pager a, .blog-feeds, .post-feeds, .post-outer:has(.post-frame) .post-footer, .sidebar .ReportAbuse h3, .Attribution .widget-content{ background: var(--paper) !important; padding: 4px 12px !important; }
@@ -336,9 +340,12 @@ body{ background: var(--bg) url("${u}")${fill?' center / cover no-repeat fixed':
 function wallSync(){
  const v=wall.value,own=v==='file'||v==='link';
  document.getElementById('wallbox').hidden=!own;wallFile.hidden=v!=='file';wallLink.hidden=v!=='link';
+ document.getElementById('wallmove').hidden=wallFit.value==='repeat';document.getElementById('wallsizerow').hidden=wallFit.value!=='once';
+ wide.value=own&&wallFit.value!=='repeat'?'1440':'';fit();
 }
 wall.oninput=()=>{wallSync();wallSay(wall.value==='file'&&!wallData?'Choose a picture.':wall.value==='link'?'Paste a link that ends in .jpg, .png or .gif.':'');draw();};
-wallFit.oninput=()=>draw();
+wallFit.oninput=()=>{wallSync();wallSay(wallFit.value==='cover'?'This can only slide one way. To move it anywhere, choose "once, any size".':'');draw();};
+for(const x of [wallX,wallY,wallSize])x.oninput=()=>draw();
 wallLink.oninput=()=>{
  const u=wallUrl();draw();if(!u)return wallSay(wallLink.value.trim()?'Paste the whole link, starting with https://':'');
  wallSay('Looking...');const i=new Image();i.onload=()=>wallUrl()===u&&wallSay('');i.onerror=()=>wallUrl()===u&&wallSay("That link isn't a picture. Right-click a picture and copy its image address.");i.src=u;
@@ -347,7 +354,7 @@ wallFile.onchange=async()=>{
  const f=wallFile.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
  try{
   img.src=url;await img.decode();const W=img.naturalWidth,H=img.naturalHeight,gif=f.type==='image/gif';
-  wallFit.value=Math.max(W,H)>500?'cover':'repeat';
+  wallFit.value=Math.max(W,H)>500?'cover':'repeat';wallSync();
   if(gif&&f.size<=WALL_MAX)wallData=await asData(f);
   else for(let side=1600,q=.75;;side*=.8,q=Math.max(.5,q-.05)){
    const k=Math.min(1,side/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
@@ -360,19 +367,25 @@ wallFile.onchange=async()=>{
 };
 // Remember everything on this computer, so people can come back and change one thing
 let ready=false;
-function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),wall:wall.value,fit:wallFit.value,link:wallLink.value,data:wallData}));}catch{}}
+function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),wall:wall.value,fit:wallFit.value,x:wallX.value,y:wallY.value,size:wallSize.value,link:wallLink.value,data:wallData}));}catch{}}
 function restore(){
  let o;try{o=JSON.parse(localStorage.getItem('tuner'));}catch{}
  if(o&&o.knobs){
   for(const [n,,t] of K){const v=o.knobs[n];if(v==null)continue;
    if(t!=='font'||[...I[n].options].some(x=>x.value===v)){I[n].value=v;if(t==='font')I[n].oninput();}
    else if(nameOf(v))I[n].bring(nameOf(v));}
-  wallData=o.data||'';wall.value=o.wall||'';wallFit.value=o.fit||'repeat';wallLink.value=o.link||'';
+  wallData=o.data||'';wall.value=o.wall||'';wallFit.value=o.fit||'repeat';wallLink.value=o.link||'';wallX.value=o.x??50;wallY.value=o.y??50;wallSize.value=o.size??60;
  }
  wallSync();ready=true;draw();
 }
 const post=(t,b)=>`<div class="date-outer"><h2 class="date-header"><span>Sunday, December 21</span></h2><div class="post-outer"><h3 class="post-title"><a href="#">${t}</a></h3><div class="post-body">${b}</div></div></div>`;
-const view=document.getElementById('view');
+const view=document.getElementById('view'),wide=document.getElementById('wide');
+// Show the preview as wide as a laptop, shrunk to fit, so the wallpaper lands where it will on the real blog
+function fit(){
+ const b=view.parentElement,w=b.clientWidth,h=b.clientHeight-view.offsetTop,k=wide.value?Math.min(1,w/wide.value):1;
+ Object.assign(view.style,k<1?{flex:'none',width:w/k+'px',height:Math.min(h/k,820)+'px',transform:`scale(${k})`,transformOrigin:'0 0'}:{flex:'',width:'',height:'',transform:''});
+}
+wide.oninput=fit;new ResizeObserver(fit).observe(view.parentElement);
 view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description"><span>things I took and never posted</span></p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
 // the preview's links are fake: without this, a click loads the tuner inside itself
 view.onload=()=>{view.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});draw();};
