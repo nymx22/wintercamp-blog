@@ -43,6 +43,10 @@ code{font-family:"Courier New",monospace;font-weight:bold;color:var(--sun)}
 .qr{display:flex;align-items:center;gap:36px;margin-top:50px}
 .qr img{width:230px;height:230px;border:14px solid #fff;border-radius:8px;image-rendering:pixelated}
 .qr b{display:block;color:var(--sun);font-size:42px;margin-top:8px}
+.tag{display:flex;flex-wrap:wrap;gap:18px 26px;margin:0 0 44px;font-size:38px}
+.tag>span{display:flex;flex-direction:column;border-bottom:5px solid var(--pink)}
+.tag small{order:-1;font-size:26px;color:var(--pink)}
+.tag u{text-decoration:none;background:var(--sun);color:var(--deep);padding:0 6px}
 .eq{display:flex;align-items:center;gap:30px;font-size:44px}
 .eq .box{flex:1;text-align:center}
 .paper{--ink:#1a1a1a;--accent:#c2185b;background:#fffdf7;color:#1a1a1a;border-radius:8px;padding:30px 40px;font:36px/1.5 Georgia,serif;margin:0 0 20px}
@@ -206,8 +210,8 @@ const SLIDES = [
 {p:1,m:"60–70",timer:10,n:"休息时帮没建好的人补上。",
  b:h("Break","休息","big")+t("Back in 10 minutes.","10 分钟后回来。")},
 
-{p:2,m:"70–85",timer:10,n:"先演示一遍，再让大家动手。提醒：先看预览，再保存。",
- b:h("Theme Designer: no code yet","主题设计器：先不写代码")+li("ul",["Theme → Customize","打开主题设置"],["Change the colors, the fonts, the background","改颜色、字体、背景"],["Add your header image in Layout","在 Layout 里放上你的头图"])+ck("Preview first. Then save.","先预览，再保存。")},
+{p:2,m:"70–85",timer:10,n:"这里不要让大家调颜色和字体：下一步的调色台会全部盖掉。只做三件会留下来的事。",
+ b:h("Set up the room first","先把房间布置好")+li("ol",["Theme → Customize → Adjust widths","调整页面宽度"],["Theme → ▾ → Mobile settings → Desktop","让手机也显示你的设计"],["Layout → Header: rename it, or add an image","改名字，或者放一张头图"])+ck("Save. Then look at your site, not the preview.","保存，然后去网站上看。")},
 
 {p:2,m:"85–105",n:"SAY: Every website has a list of instructions for how it looks. That list is called CSS. You won't write it today. This page writes it for you: turn a knob, watch the blog change, copy the list, paste it into Blogger. (Click a preset. Point at the lines that light up.)",
  b:h("The Blog tuner","调色台：像拧合成器旋钮")+`<div class="cols"><div><div id="knobs"></div></div><div id="mini"><h3>my old blog</h3><div>I left the party early. I said I was tired. <u>I wasn't tired.</u></div></div></div><div class="pre" id="presets"></div>`},
@@ -223,6 +227,9 @@ const SLIDES = [
 
 {p:3,m:"135–145",n:"把同一段话念三遍，用声音演出来。涂黑的那句用鼠标移上去才显示。问大家：意思变了吗？",
  b:h("Same words, different voices","同一段话，不同的语气")+`<div class="paper">I left the party early. I said I was tired. I wasn't tired.</div><div class="paper">I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn't tired.</span></div><div class="paper">I left the party early. I said I was <span class="v-crossed">bored</span> tired. I wasn't tired, <span class="v-redacted" tabindex="0">I just missed you</span>.</div>`},
+
+{p:3,m:"135–145",n:"SAY: HTML tells the browser which words are special. This opens it. These are my words. This closes it, with a slash. The only part you change is the voice. 指着三个部分讲，然后全班一起包一个词。",
+ b:h("HTML: wrap the words","HTML：把字包起来")+`<div class="tag"><span><code>&lt;span class="v-<u>whisper</u>"&gt;</code><small>open</small></span><span><b>I said I was tired.</b><small>your words</small></span><span><code>&lt;/span&gt;</code><small>close</small></span></div><div class="cols"><div class="paper"><span class="v-whisper">I said I was tired.</span></div><div class="paper"><span class="v-shout" style="font-size:1.3em">I said I was tired.</span></div></div>`+t("Change <code>whisper</code> to <code>shout</code>. Same words.","只改一个词")},
 
 {p:3,m:"135–145",n:"快速过一遍，不用逐个讲。告诉大家材料页可以复制。",
  b:h("Nine voices","九种语气")+`<div class="paper" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px 30px;padding:44px;align-items:center"><div><span class="v-whisper">whisper</span></div><div><span class="v-shout">shout</span></div><div><span class="v-aside" style="float:none;margin:0">aside</span></div><div><span class="v-crossed">crossed out</span></div><div><span class="v-redacted" tabindex="0">redacted</span></div><details class="v-secret" style="margin:0"><summary>secret</summary>hi.</details><div><span class="v-hand">handwritten</span></div><div><span class="v-glitch">bad signal</span></div><div><span class="v-other">someone else</span></div></div>`+t(`To use one: <code>&lt;span class="v-whisper"&gt;your words&lt;/span&gt;</code>`,"用法：把你的字包在中间")},
