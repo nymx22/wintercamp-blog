@@ -13,7 +13,7 @@ input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{he
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
 .presets button{font:600 14px/1.2 var(--sans);cursor:pointer;border:2px solid var(--ui);background:var(--white);color:var(--ui);padding:7px 4px}
 .presets button:hover{background:var(--ui);color:#fff}
-.any{margin:-2px 0 10px 104px;font-size:13px}.any[hidden]{display:none}.any span{display:block}
+.any{margin:-2px 0 10px 104px;font-size:13px}.any[hidden]{display:none}.any span{display:block;margin:4px 0}.any [hidden]{display:none}.any button{font:600 13px var(--sans);margin-top:6px;border:2px solid var(--ui);background:var(--white);color:var(--ui);padding:4px 8px;cursor:pointer}
 #copy{width:100%;margin-top:12px}
 .window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
 .window::before{flex:none}
@@ -21,7 +21,7 @@ iframe{width:100%;flex:1;border:0;background:#fff}
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto;padding:14px 20px 30px 14px}}
 </style></head><body>
 <form onsubmit="return false"><a class="home" href="index.html">← All pages</a>
-<h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
+<h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div><datalist id="local"></datalist>
 <button id="copy" class="ui-btn" type="button">Copy CSS</button></form>
 <div class="window"><iframe id="view" title="Blog preview"></iframe></div>
 <script id="css" type="text/plain">/* ===== CONTROL PANEL · turn these knobs ===== */
@@ -221,7 +221,12 @@ const GOOGLE={
 'Bookish':['EB Garamond','Playfair Display','Cormorant Garamond','IM Fell English','UnifrakturMaguntia'],
 'Machine':['Special Elite','Space Mono','IBM Plex Sans','Orbitron'],
 'Loud':['Rubik Glitch','Monoton','Creepster','Bungee Shade','Chicle']};
-const ANY='any',stack=n=>`'${n}', Georgia, 'Songti SC', serif`,nameOf=v=>(v.match(/^'([^']+)', Georgia, 'Songti SC', serif$/)||[])[1];
+const ANY='any',FILE='file',special=v=>v===ANY||v===FILE,stack=n=>`'${n}', Georgia, 'Songti SC', serif`,nameOf=v=>(v.match(/^'([^']+)', Georgia, 'Songti SC', serif$/)||[])[1];
+// A font file travels inside the copied CSS, so it has to stay small
+const MAX_FONT=200*1024;
+// Is it installed here? Text gets a different width than with the two stand-ins.
+function installed(n){const c=document.createElement('canvas').getContext('2d'),w=f=>{c.font='72px '+f;return c.measureText('mmmwwwlli10Qg').width;};
+ return ['monospace','serif'].some(b=>w(`'${n}', ${b}`)!==w(b));}
 // Add CSS ignores @import, so look up the font's file and write it out as @font-face.
 const FACES={};
 async function getFont(n){
@@ -250,27 +255,48 @@ for(const [n,name,t,min,max,step] of K){
   const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [a,b] of items)g.append(new Option(a,b));e.append(g);};
   group('Basic',Object.entries(FONTS));
   for(const g in GOOGLE)group(g,GOOGLE[g].map(n=>[n,stack(n)]));
-  group('More',[['Any Google font...',ANY]]);
+  group('More',[['Any font by name...',ANY],['My own font file...',FILE]]);
  }
  else if(t==='color')e.type='color';else Object.assign(e,{type:'range',min,max,step});
  e.oninput=draw;I[n]=e;l.append(e);knobs.append(l);
  if(t==='font'){
   const box=document.createElement('div');box.className='any';box.hidden=true;
-  box.innerHTML='<input type="text" placeholder="Font name, then Enter"><span role="status"></span><a href="https://fonts.google.com" target="_blank">See all the fonts</a>';
-  const typed=box.querySelector('input'),say=box.querySelector('span');typed.setAttribute('aria-label',name+' name');
+  box.innerHTML='<div data-for="any"><input type="text" list="local" placeholder="Font name, then Enter"><button type="button" hidden>Show fonts on my computer</button></div><div data-for="file"><input type="file" accept=".ttf,.otf,.woff,.woff2"></div><span role="status"></span><a data-for="any" href="https://fonts.google.com" target="_blank">See all Google fonts</a>';
+  const typed=box.querySelector('[type=text]'),file=box.querySelector('[type=file]'),list=box.querySelector('button'),say=box.querySelector('span');
+  typed.setAttribute('aria-label',name+' name');file.setAttribute('aria-label',name+' file');
   let last=e.value;
-  e.oninput=()=>{box.hidden=e.value!==ANY;say.textContent='';if(e.value===ANY){e.dataset.now=last;typed.focus();}else{last=e.value;load(e.value,say,box);}draw();};
+  const show=kind=>{box.hidden=!kind;box.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==kind);};
+  const use=(n,note)=>{if(![...e.options].some(o=>o.value===stack(n)))e.lastElementChild.prepend(new Option(n,stack(n)));e.value=last=stack(n);say.textContent=note||'';if(note){show('note');}else show('');draw();};
+  e.oninput=()=>{say.textContent='';if(special(e.value)){e.dataset.now=last;show(e.value);(e.value===ANY?typed:file).focus();}else{last=e.value;show('');load(e.value,say,box);}draw();};
+  // Google first, because then every visitor sees it. If Google doesn't have it, look on this computer.
   typed.onchange=async()=>{
    const n=typed.value.trim().replace(/\s+/g,' ').replace(/['"\\;{}<>]/g,'');if(!n)return;
    say.textContent='Looking...';
-   try{await getFont(n);if(![...e.options].some(o=>o.value===stack(n)))e.lastElementChild.prepend(new Option(n,stack(n)));e.value=last=stack(n);say.textContent='';box.hidden=true;draw();}
-   catch{say.textContent="Can't find that one. Copy the exact name, capitals too.";}
+   try{await getFont(n);use(n);}
+   catch{
+    if(installed(n)){FACES[n]='';use(n,'This font is on your computer, not on Google. Visitors without it will see Georgia. To show it to everyone, use My own font file.');}
+    else say.textContent="Can't find that one. Copy the exact name, capitals too. If it's right, check the wifi.";
+   }
+  };
+  if('queryLocalFonts' in window){list.hidden=false;list.onclick=async()=>{
+   try{const names=[...new Set((await queryLocalFonts()).map(f=>f.family))];document.getElementById('local').replaceChildren(...names.map(n=>new Option(n,n)));say.textContent=names.length+' fonts found. Click the box above and start typing.';typed.focus();}
+   catch{say.textContent="The browser didn't allow it. You can still type the name.";}};}
+  file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   if(f.size>MAX_FONT){say.textContent='That file is '+Math.round(f.size/1024)+' KB. The limit is '+MAX_FONT/1024+' KB. A .woff2 version is usually much smaller.';return;}
+   const n=(f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9 _-]/g,'').trim()||'My')+' file';
+   try{
+    const buf=await f.arrayBuffer();await new FontFace('test',buf).load();
+    const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
+    FACES[n]=`@font-face {\n  font-family: '${n}';\n  font-weight: 100 900;\n  src: url(data:font/${f.name.split('.').pop().toLowerCase()};base64,${data});\n}`;
+    use(n);
+   }catch{say.textContent="That file didn't open as a font. Try a .ttf, .otf or .woff2.";}
   };
   knobs.append(box);
  }
 }
-async function load(v,say,box){const n=nameOf(v);if(!n)return;try{await getFont(n);draw();}catch{box.hidden=false;say.textContent="That font didn't load. Check the wifi, then pick it again.";}}
-const val=n=>I[n].value===ANY?I[n].dataset.now:I[n].value;
+async function load(v,say,box){const n=nameOf(v);if(!n)return;try{await getFont(n);draw();}catch{box.hidden=false;box.querySelectorAll('[data-for]').forEach(x=>x.hidden=true);say.textContent="That font didn't load. Check the wifi, then pick it again.";}}
+const val=n=>special(I[n].value)?I[n].dataset.now:I[n].value;
 function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+val(n)+u+';');}
  const faces=[...new Set([nameOf(val('font-body')),nameOf(val('font-title'))])].filter(n=>FACES[n]).map(n=>FACES[n]);
  return faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s;}
