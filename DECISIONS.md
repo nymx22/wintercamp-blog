@@ -41,3 +41,5 @@ Each starts as ❓. Mark it ✅ or ❌ after testing on the test blog.
 - F8 ✅ Google Fonts `<link>` works in the theme (self-closed tag, `&amp;` in the URL).
 - F9 ❓ (`@import` does reach the live page; whether the font shows needs a post that uses `v-hand`.) `@import` of the Google Font at the top of `voices.css` works when it's pasted into Add CSS. `@import` must be the very first rule, and Blogger may put other CSS before it. Fallback: add the font `<link>` in Edit HTML, or skip it and use the system handwriting fonts.
 - F10 ❓ `class` and `tabindex` on `<span>` and `<details>` survive in post HTML view after publishing (same check as F5).
+- F11 ✅ Blogger saves non-English characters (emoji, dashes, block shapes) as codes like `&#11088;`, in gadgets and in Add CSS. They work in HTML but break inside `<style>` and `<script>` (found on the real blog, 2026-12-22). Keep emoji in HTML, use `\2014` style escapes in CSS. `effects.html` previews copy this behaviour.
+- F12 ⚠️ The Layout page sometimes loads without its Add a Gadget links and pencils. Refresh or use Chrome.

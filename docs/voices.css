@@ -130,4 +130,4 @@
   color: #2f6fdb;
   font-style: italic;
 }
-.v-other::before{ content: "— "; opacity: .5; }
+.v-other::before{ content: "\2014  "; opacity: .5; }

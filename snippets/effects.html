@@ -212,22 +212,32 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
   color: #2f6fdb;
   font-style: italic;
 }
-.v-other::before{ content: "— "; opacity: .5; }</script>
+.v-other::before{ content: "\2014  "; opacity: .5; }</script>
 
 <!-- ===== THE EFFECTS =====
      To add one: copy a whole block, change data-group, data-name and data-try.
+     Blogger saves emoji and other non-English characters as codes like &#11088;
+     Those only turn back into the character in HTML, never inside style or script.
+     So keep emoji in the <i class="fx"> line and use \258C or \u2022 style escapes elsewhere.
      The .fx rule keeps the empty gadget box from showing in the sidebar. -->
 <template data-group="Cursor" data-name="Emoji cursor" data-try="Move your mouse inside. Swap the star for any emoji.">
-<i class="fx"></i>
-<style>
-.widget:has(.fx){ display: none !important; }
-/* CHANGE ME: the emoji between > and < */
-html, body, a{ cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E⭐%3C/text%3E%3C/svg%3E") 4 4, auto !important; }
-</style>
+<!-- CHANGE ME: the emoji on the next line -->
+<i class="fx" id="fx-cursor">⭐</i>
+<style>.widget:has(.fx){ display: none !important; }</style>
+<script>
+(() => {
+  const emoji = document.getElementById('fx-cursor').textContent.trim();
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><text y='26' font-size='26'>${emoji}</text></svg>`;
+  const s = document.createElement('style');
+  s.textContent = `html, body, a{ cursor: url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 4, auto !important; }`;
+  document.head.append(s);
+})();
+</script>
 </template>
 
 <template data-group="Cursor" data-name="Sparkle trail" data-try="Move your mouse inside.">
-<i class="fx"></i>
+<!-- CHANGE ME: the shapes on the next line. Letters and emoji work too. Keep the spaces. -->
+<i class="fx" id="fx-sparks">✦ ✧ · ⋆</i>
 <style>
 .widget:has(.fx){ display: none !important; }
 .fx-spark{ position: fixed; z-index: 99; pointer-events: none; animation: fx-spark .9s forwards; }
@@ -235,7 +245,7 @@ html, body, a{ cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 </style>
 <script>
 (() => {
-  const BITS = ['✦', '✧', '·', '⋆'];          // CHANGE ME: letters or emoji work too
+  const BITS = document.getElementById('fx-sparks').textContent.trim().split(/\s+/);
   const COLOR = 'var(--accent, #d4145a)';      // CHANGE ME: any color
   let last = 0;
   addEventListener('mousemove', e => {
@@ -272,7 +282,7 @@ html, body, a{ cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 <i class="fx"></i>
 <style>
 .widget:has(.fx){ display: none !important; }
-.fx-type::after{ content: '▌'; animation: fx-blink 1s steps(2) infinite; }
+.fx-type::after{ content: '\258C'; animation: fx-blink 1s steps(2) infinite; }
 @keyframes fx-blink{ 50%{ opacity: 0; } }
 </style>
 <script>
@@ -355,14 +365,15 @@ html::after{ content: ''; position: fixed; inset: 0; z-index: 97; pointer-events
 </template>
 
 <template data-group="Touch it" data-name="Sticker stamps" data-try="Click anywhere inside. Links still work.">
-<i class="fx"></i>
+<!-- CHANGE ME: the stickers on the next line. Keep the spaces. -->
+<i class="fx" id="fx-stickers">🌸 ⭐ 🐟 🍒 🫧</i>
 <style>
 .widget:has(.fx){ display: none !important; }
 .fx-stamp{ position: absolute; z-index: 90; pointer-events: none; }
 </style>
 <script>
 (() => {
-  const STICKERS = ['🌸', '⭐', '🐟', '🍒', '🫧'];   // CHANGE ME
+  const STICKERS = document.getElementById('fx-stickers').textContent.trim().split(/\s+/);
   addEventListener('click', e => {
     if (e.target.closest('a, button, input, textarea, select, summary')) return;
     const s = document.createElement('span'); s.className = 'fx-stamp';
@@ -405,7 +416,7 @@ addEventListener('load', () => {
   const SAYS = 'you found it';                 // CHANGE ME
   const a = document.createElement('a'); a.className = 'fx-door'; a.href = WHERE;
   const s = document.createElement('span'); s.textContent = SAYS + ' ';
-  a.append(s, '•'); document.body.append(a);
+  a.append(s, '\u2022'); document.body.append(a);
 })();
 </script>
 </template>
@@ -426,6 +437,8 @@ addEventListener('load', () => {
 
 <script>
 const base = document.getElementById('css').textContent, out = document.getElementById('out'), groups = {};
+// save the code the way Blogger does, so a preview that works here works there
+const asBlogger = c => c.replace(/[^\x00-\x7f]/gu, x => `&#${x.codePointAt(0)};`);
 const blog = fx => `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{padding:16px 20px}.Header h1{margin:.1em 0 .5em}.post-title{margin:0 0 .4em}.post-body p{margin:.5em 0}</style><style>${base}</style><body><div class="content-outer"><div class="Header"><h1>my blog</h1></div><div class="post-outer"><h3 class="post-title"><a>I left the party early</a></h3><div class="post-body"><p>I said I was tired.</p><p>I wasn't tired.</p></div></div><div class="sidebar"><div class="widget"><h2>Currently</h2>listening: rain</div><div class="widget"><h2>Labels</h2>things I never posted</div><div class="widget"><div class="widget-content">${fx}</div></div></div></div></body>`;
 for (const t of document.querySelectorAll('template')){
   const { group, name } = t.dataset, code = t.innerHTML.trim();
@@ -440,7 +453,7 @@ for (const t of document.querySelectorAll('template')){
   c.querySelector('pre').textContent = code;
   const f = c.querySelector('iframe'); f.title = 'Preview: ' + name;
   // the night effect is forced on here so people can see it in the daytime
-  f.srcdoc = blog(code.replace('hour >= 20 || hour < 6', 'true'));
+  f.srcdoc = blog(asBlogger(code).replace('hour >= 20 || hour < 6', 'true'));
   f.onload = () => f.contentDocument.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
   c.querySelector('button').onclick = async e => {
     const b = e.target; let ok = true;
