@@ -25,6 +25,7 @@ Every decision about the workshop, with the reason. Newest at the bottom. When y
 | D19 | 2026-12-22 | **Handout is English only** (confirms D14 for the handout). Slides still have a small Chinese line. | The facilitator asked for it. |
 | D20 | 2026-12-22 | **Everything participants see is English only**, slides and tuner included. Speaker notes stay in Chinese. `SHOW_ZH` in the slides brings the Chinese lines back. | The facilitator asked for it. |
 | D21 | 2026-12-22 | **Materials are hosted on GitHub Pages** from `docs/`: https://nymx22.github.io/wintercamp-blog/ (settles D15). | Free, one link, stays up for later camps. |
+| D22 | 2026-12-22 | **Each effect is its own HTML/JavaScript gadget**, not part of Add CSS. 12 effects in `snippets/effects.src.html`. | Pasting new tuner CSS would wipe effects out of Add CSS. A gadget can be removed without touching anything else. |
 
 ## Facts we still have to check on a real blog (F-list)
 

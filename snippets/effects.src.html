@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Effect box · Winter Camp Day 2</title>
+<style>
+body{margin:0;background:#f4f1ea;color:#1a1a1a;font:18px/1.6 Georgia,serif}
+main{max-width:1060px;margin:auto;padding:36px 20px 80px}
+h1,h2,h3{font-family:"Courier New",monospace;line-height:1.25}
+h2{margin:2em 0 .6em;border-bottom:2px solid}
+h3{margin:0;font-size:1.1rem}
+a{color:#b30f4a}
+.how{background:#fffdf7;border:2px solid;padding:6px 24px;max-width:680px}
+.how li{margin:.5em 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+.card{background:#fffdf7;border:2px solid;display:flex;flex-direction:column;min-width:0}
+.card header{padding:12px 16px}
+.card p{margin:.2em 0 0;font-size:.88rem;line-height:1.45}
+.card iframe{border:0;border-block:2px solid;width:100%;height:250px;background:#fff}
+.card footer{padding:12px 16px;margin-top:auto}
+button{width:100%;font:700 1rem "Courier New",monospace;padding:10px;background:#d4145a;color:#fff;border:0;cursor:pointer}
+button:hover,button:focus-visible{background:#1a1a1a}
+details{margin-top:10px;font-size:.88rem}summary{cursor:pointer}
+pre{margin:8px 0 0;padding:12px;background:#1d1b22;color:#f1e9d2;font:12px/1.5 "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+</style></head><body><main>
+<h1>Effect box: pick exactly 3</h1>
+<p>Every box below is a tiny blog. Move, hover, click and scroll inside it.</p>
+<div class="how"><ol>
+<li>Click <b>Copy</b> on an effect you like.</li>
+<li>In Blogger: <b>Layout</b>, then <b>Add a Gadget</b> in the sidebar, then <b>HTML/JavaScript</b>.</li>
+<li>Leave the title empty. Paste. Click <b>Save</b>.</li>
+<li>Refresh your site. One gadget for each effect.</li>
+</ol>
+<p><b>Changed your mind?</b> Go to Layout, click the pencil on that gadget, then Remove. Nothing else breaks.</p></div>
+<div id="out"></div>
+</main>
+
+<script id="css" type="text/plain">/*CSS*/</script>
+
+<!-- ===== THE EFFECTS =====
+     To add one: copy a whole block, change data-group, data-name and data-try.
+     The .fx rule keeps the empty gadget box from showing in the sidebar. -->
+<template data-group="Cursor" data-name="Emoji cursor" data-try="Move your mouse inside. Swap the star for any emoji.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+/* CHANGE ME: the emoji between > and < */
+html, body, a{ cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E⭐%3C/text%3E%3C/svg%3E") 4 4, auto !important; }
+</style>
+</template>
+
+<template data-group="Cursor" data-name="Sparkle trail" data-try="Move your mouse inside.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.fx-spark{ position: fixed; z-index: 99; pointer-events: none; animation: fx-spark .9s forwards; }
+@keyframes fx-spark{ to{ transform: translateY(40px) rotate(120deg); opacity: 0; } }
+</style>
+<script>
+(() => {
+  const BITS = ['✦', '✧', '·', '⋆'];          // CHANGE ME: letters or emoji work too
+  const COLOR = 'var(--accent, #d4145a)';      // CHANGE ME: any color
+  let last = 0;
+  addEventListener('mousemove', e => {
+    if (Date.now() - last < 45) return; last = Date.now();
+    const s = document.createElement('span'); s.className = 'fx-spark';
+    s.textContent = BITS[Math.floor(Math.random() * BITS.length)];
+    s.style.cssText = `left:${e.clientX + 6}px;top:${e.clientY + 6}px;color:${COLOR};font-size:${12 + Math.random() * 16}px`;
+    document.body.append(s); setTimeout(() => s.remove(), 900);
+  });
+})();
+</script>
+</template>
+
+<template data-group="Cursor" data-name="Flashlight" data-try="The page is dark. Your mouse is the light. Phones stay bright.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+/* CHANGE ME: 130px is the size of the light, .94 is how dark the rest is */
+.fx-dark{ position: fixed; inset: 0; z-index: 98; pointer-events: none;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 40%), transparent 0, rgba(0,0,0,.94) 130px); }
+@media (hover: none){ .fx-dark{ display: none; } }
+</style>
+<script>
+(() => {
+  const d = document.createElement('div'); d.className = 'fx-dark'; document.body.append(d);
+  addEventListener('mousemove', e => {
+    d.style.setProperty('--x', e.clientX + 'px'); d.style.setProperty('--y', e.clientY + 'px');
+  });
+})();
+</script>
+</template>
+
+<template data-group="Text" data-name="Typewriter title" data-try="Your blog's name types itself, again and again.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.fx-type::after{ content: '▌'; animation: fx-blink 1s steps(2) infinite; }
+@keyframes fx-blink{ 50%{ opacity: 0; } }
+</style>
+<script>
+addEventListener('load', () => {
+  const SPEED = 160, WAIT = 4000;              // CHANGE ME: smaller is faster
+  const el = document.querySelector('.Header h1 a') || document.querySelector('.Header h1');
+  if (!el) return;
+  const text = [...el.textContent.trim()]; let n = 0;
+  el.classList.add('fx-type');
+  (function type(){
+    el.textContent = text.slice(0, n).join('') || '\u200b';
+    n = n < text.length ? n + 1 : 0;
+    setTimeout(type, n ? SPEED : WAIT);
+  })();
+});
+</script>
+</template>
+
+<template data-group="Text" data-name="Neon flicker" data-try="The blog title glows and flickers. Best on a dark background.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.Header h1, .Header h1 a{
+  color: #fff !important;
+  /* CHANGE ME: #ff2d95 is the glow */
+  text-shadow: 0 0 4px #ff2d95, 0 0 12px #ff2d95, 0 0 30px #ff2d95 !important;
+}
+@media (prefers-reduced-motion: no-preference){
+  .Header h1{ animation: fx-neon 5s infinite, cp-wobble 3s ease-in-out infinite alternate !important; }
+}
+@keyframes fx-neon{ 0%, 90%, 94%, 100%{ opacity: 1; } 92%, 96%{ opacity: .35; } }
+</style>
+</template>
+
+<template data-group="Text" data-name="Scattering letters" data-try="Hover over the post title.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.fx-l{ display: inline-block; transition: transform .5s; }
+.post-title:hover .fx-l{ transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+</style>
+<script>
+addEventListener('load', () => {
+  const FAR = 30;                              // CHANGE ME: how far letters fly
+  const r = n => Math.round((Math.random() - .5) * 2 * n);
+  document.querySelectorAll('.post-title a, .post-title:not(:has(a))').forEach(t => {
+    const text = t.textContent.trim(); t.setAttribute('aria-label', text);
+    t.replaceChildren(...[...text].map(c => {
+      if (c === ' ') return ' ';
+      const s = document.createElement('span'); s.className = 'fx-l'; s.textContent = c;
+      s.style.cssText = `--x:${r(FAR)}px;--y:${r(FAR)}px;--r:${r(90)}deg`; return s;
+    }));
+  });
+});
+</script>
+</template>
+
+<template data-group="Texture" data-name="Old TV lines" data-try="Look closely: the page is an old screen.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+/* CHANGE ME: .16 is how dark the lines are, 4px is how far apart */
+html::after{ content: ''; position: fixed; inset: 0; z-index: 97; pointer-events: none;
+  background: repeating-linear-gradient(rgba(0,0,0,.16) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 120px rgba(0,0,0,.35); }
+</style>
+</template>
+
+<template data-group="Texture" data-name="Floating boxes" data-try="Everything drifts a little, like it's on water.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+/* CHANGE ME: 8px is how far, 5s is how slow */
+@media (prefers-reduced-motion: no-preference){
+  .post-outer, .sidebar .widget{ animation: fx-float 5s ease-in-out infinite alternate; }
+  .sidebar .widget:nth-child(even){ animation-duration: 7s; animation-direction: alternate-reverse; }
+}
+@keyframes fx-float{ from{ translate: 0 -8px; } to{ translate: 0 8px; } }
+</style>
+</template>
+
+<template data-group="Touch it" data-name="Sticker stamps" data-try="Click anywhere inside. Links still work.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.fx-stamp{ position: absolute; z-index: 90; pointer-events: none; }
+</style>
+<script>
+(() => {
+  const STICKERS = ['🌸', '⭐', '🐟', '🍒', '🫧'];   // CHANGE ME
+  addEventListener('click', e => {
+    if (e.target.closest('a, button, input, textarea, select, summary')) return;
+    const s = document.createElement('span'); s.className = 'fx-stamp';
+    s.textContent = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+    s.style.cssText = `left:${e.pageX}px;top:${e.pageY}px;font-size:${28 + Math.random() * 30}px;transform:translate(-50%,-50%) rotate(${Math.random() * 60 - 30}deg)`;
+    document.body.append(s);
+  });
+})();
+</script>
+</template>
+
+<template data-group="Touch it" data-name="Color shift" data-try="Scroll inside. The background changes color. Needs the Blog tuner CSS.">
+<i class="fx"></i>
+<style>.widget:has(.fx){ display: none !important; }</style>
+<script>
+addEventListener('load', () => {
+  const TURN = 300;                            // CHANGE ME: 360 is the whole rainbow
+  const root = document.documentElement;
+  const start = getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f1ea';
+  addEventListener('scroll', () => {
+    const far = scrollY / Math.max(1, root.scrollHeight - innerHeight);
+    root.style.setProperty('--bg', far < .01 ? start : `hsl(from ${start} calc(h + ${far * TURN}) max(s, 45) l)`);
+  });
+});
+</script>
+</template>
+
+<template data-group="Secrets" data-name="Hidden link" data-try="There is a tiny dot in the bottom right corner. Hover over it.">
+<i class="fx"></i>
+<style>
+.widget:has(.fx){ display: none !important; }
+.fx-door{ position: fixed; right: 14px; bottom: 10px; z-index: 96; opacity: .25; text-decoration: none; }
+.fx-door:hover, .fx-door:focus{ opacity: 1; }
+.fx-door span{ display: none; }
+.fx-door:hover span, .fx-door:focus span{ display: inline; }
+</style>
+<script>
+(() => {
+  const WHERE = 'https://example.com';         // CHANGE ME: the address of a secret post
+  const SAYS = 'you found it';                 // CHANGE ME
+  const a = document.createElement('a'); a.className = 'fx-door'; a.href = WHERE;
+  const s = document.createElement('span'); s.textContent = SAYS + ' ';
+  a.append(s, '•'); document.body.append(a);
+})();
+</script>
+</template>
+
+<template data-group="Secrets" data-name="Different at night" data-try="Shown here as night. On your blog it turns on from 8pm to 6am, by the visitor's clock. Needs the Blog tuner CSS.">
+<i class="fx"></i>
+<style>.widget:has(.fx){ display: none !important; }</style>
+<script>
+(() => {
+  const hour = new Date().getHours();
+  const night = hour >= 20 || hour < 6;        // CHANGE ME: the hours
+  if (!night) return;
+  const COLORS = { '--bg': '#0d1021', '--paper': '#171b33', '--ink': '#d9def5', '--accent': '#ffd166' };   // CHANGE ME
+  for (const name in COLORS) document.documentElement.style.setProperty(name, COLORS[name]);
+})();
+</script>
+</template>
+
+<script>
+const base = document.getElementById('css').textContent, out = document.getElementById('out'), groups = {};
+const blog = fx => `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{padding:16px 20px}.Header h1{margin:.1em 0 .5em}.post-title{margin:0 0 .4em}.post-body p{margin:.5em 0}</style><style>${base}</style><body><div class="content-outer"><div class="Header"><h1>my blog</h1></div><div class="post-outer"><h3 class="post-title"><a>I left the party early</a></h3><div class="post-body"><p>I said I was tired.</p><p>I wasn't tired.</p></div></div><div class="sidebar"><div class="widget"><h2>Currently</h2>listening: rain</div><div class="widget"><h2>Labels</h2>things I never posted</div><div class="widget"><div class="widget-content">${fx}</div></div></div></div></body>`;
+for (const t of document.querySelectorAll('template')){
+  const { group, name } = t.dataset, code = t.innerHTML.trim();
+  if (!groups[group]){
+    const h = document.createElement('h2'), g = document.createElement('div');
+    h.textContent = group; g.className = 'grid'; out.append(h, g); groups[group] = g;
+  }
+  const c = document.createElement('article'); c.className = 'card';
+  c.innerHTML = '<header><h3></h3><p></p></header><iframe></iframe><footer><button type="button">Copy</button><details><summary>See the code</summary><pre></pre></details></footer>';
+  c.querySelector('h3').textContent = name;
+  c.querySelector('p').textContent = t.dataset.try;
+  c.querySelector('pre').textContent = code;
+  const f = c.querySelector('iframe'); f.title = 'Preview: ' + name;
+  // the night effect is forced on here so people can see it in the daytime
+  f.srcdoc = blog(code.replace('hour >= 20 || hour < 6', 'true'));
+  f.onload = () => f.contentDocument.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
+  c.querySelector('button').onclick = async e => {
+    const b = e.target; let ok = true;
+    try { await navigator.clipboard.writeText(code); }
+    catch { const a = document.createElement('textarea'); a.value = code; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
+    b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => b.textContent = 'Copy', 1500);
+  };
+  groups[group].append(c);
+}
+</script></body></html>

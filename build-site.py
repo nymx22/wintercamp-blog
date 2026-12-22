@@ -7,6 +7,7 @@ site = root/'docs'
 site.mkdir(exist_ok=True)
 subprocess.run([sys.executable, root/'snippets/build-tuner.py'], check=True)
 pages = {'handout.html':'handout/handout.html', 'tuner.html':'snippets/tuner.html',
+         'effects.html':'snippets/effects.html',
          'voices.html':'snippets/voices-demo.html', 'voices.css':'snippets/voices.css'}
 for name, src in pages.items():
     (site/name).write_text((root/src).read_text().replace('../snippets/', ''))
@@ -26,6 +27,7 @@ a{color:#b30f4a;font:700 1.15em "Courier New",monospace}
 <ol>
 <li><a href="handout.html">Handout</a><br>Every step, from signing up to changing how it looks.</li>
 <li><a href="tuner.html">Blog tuner</a><br>Turn the knobs, copy the CSS, paste it into Blogger.</li>
+<li><a href="effects.html">Effect box</a><br>Sparkles, stickers, a flashlight. Pick exactly 3.</li>
 <li><a href="voices.html">Voices</a><br>Whisper, shout, cross out, hide. Copy one into your post.</li>
 </ol></main></body></html>
 """)
