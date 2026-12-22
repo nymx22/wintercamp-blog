@@ -227,7 +227,7 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
      Those only turn back into the character in HTML, never inside style or script.
      So keep emoji in the <i class="fx"> line and use \258C or \u2022 style escapes elsewhere.
      The .fx rule keeps the empty gadget box from showing in the sidebar. -->
-<template data-group="Cursor" data-name="Picture cursor" data-size="48" data-max="1" data-try="Move your mouse inside. Use your own picture, or any emoji.">
+<template data-group="Cursor" data-name="Picture cursor" data-size="48" data-max="1" data-try="Move your mouse inside. Use your own picture or GIF, or any emoji.">
 <!-- CHANGE ME: the emoji on the next line -->
 <i class="fx" id="fx-cursor">⭐</i>
 <style>.widget:has(.fx){ display: none !important; }</style>
@@ -236,6 +236,19 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
   const box = document.getElementById('fx-cursor'), img = box.querySelector('img'), emoji = box.textContent.trim();
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><text y='26' font-size='26'>${emoji}</text></svg>`;
   const s = document.createElement('style');
+  if (img && img.src.startsWith('data:image/gif')){ // browsers freeze a GIF cursor, so this one follows the mouse instead
+    s.textContent = `html.fx-gif, html.fx-gif *{ cursor: none !important; }
+      #fx-gif{ position: fixed; left: 0; top: 0; z-index: 9999; max-width: 64px; max-height: 64px; pointer-events: none; }`;
+    img.id = 'fx-gif'; img.hidden = true; document.body.append(img); document.head.append(s);
+    const show = on => { img.hidden = !on; document.documentElement.classList.toggle('fx-gif', on); };
+    addEventListener('pointermove', e => {
+      show(e.pointerType === 'mouse' && e.target.tagName !== 'IFRAME');
+      img.style.transform = `translate(${e.clientX - 4}px, ${e.clientY - 4}px)`;
+    });
+    document.addEventListener('mouseover', e => { if (e.target.tagName === 'IFRAME') show(false); });
+    document.documentElement.addEventListener('mouseleave', () => show(false));
+    return;
+  }
   const pic = img ? img.src : 'data:image/svg+xml,' + encodeURIComponent(svg);
   s.textContent = `html, body, a{ cursor: url("${pic}") 4 4, auto !important; }`;
   document.head.append(s);
@@ -450,8 +463,9 @@ addEventListener('load', () => {
 <script>
 // Shrink a picture and turn it into text, so it travels inside the copied code. Nothing is uploaded.
 const asText = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+const gifLimit = size => size > 48 ? 60000 : 150000; // the cursor is a single picture, so it may be bigger
 async function shrink(file, size){
-  if (file.type === 'image/gif' && size > 48 && file.size < 60000) return asText(file); // small GIFs keep moving
+  if (file.type === 'image/gif' && file.size < gifLimit(size)) return asText(file); // small GIFs keep moving
   const img = new Image(), url = URL.createObjectURL(file);
   try {
     img.src = url; await img.decode();
@@ -495,6 +509,7 @@ for (const t of document.querySelectorAll('template')){
       say.innerHTML = tags; const note = [];
       if (bad) note.push(`${bad} didn't open. Try a PNG or JPG.`);
       if (files.length > max) note.push(max > 1 ? `Only the first ${max} are used.` : 'Only the first one is used.');
+      if (srcs.length && files.slice(0, max).some(f => f.type === 'image/gif' && f.size >= gifLimit(+size))) note.push(`A GIF over ${gifLimit(+size) / 1000} KB won't move. Try a smaller one.`);
       if (tags) note.push('Ready. Now click Copy.');
       say.append(note.join(' ')); draw();
     };
