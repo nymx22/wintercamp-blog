@@ -35,6 +35,7 @@
   .tray[hidden]{ display:none; }
   .tray label{ display:grid; grid-template-columns:200px 1fr; gap:10px; align-items:center; margin:8px 0; }
   .tray input, .tray select{ font:inherit; min-width:0; width:100%; padding:5px 8px; }
+  .tray label[hidden]{ display:none; }
   .tray p{ margin:10px 0; } .tray summary{ cursor:pointer; }
   .quiet{ background:var(--white); color:var(--ui); } .quiet:hover{ color:#fff; }
   @media (max-width:700px){ .tray label{ grid-template-columns:1fr; gap:2px; } .voice, .desk{ grid-template-columns:1fr; } .desk textarea{ border-right:0; border-bottom:1px solid var(--grey); } .voice pre{ margin-left:16px; } }
@@ -50,13 +51,20 @@
   <div class="btns" id="btns"></div>
   <div class="btns add"><button type="button" data-open="music" aria-expanded="false">+ music</button><button type="button" data-open="picture" aria-expanded="false">+ picture</button></div>
   <form class="tray" id="music" hidden>
-    <label>Link to an mp3 <input name="url" type="text" placeholder="https://.../song.mp3" autocomplete="off"></label>
+    <label>Choose a file <input name="file" type="file" accept="audio/*,.mp3,.m4a,.wav"></label>
+    <label id="startrow" hidden>Start at (seconds) <input name="start" type="number" min="0" value="0"></label>
+    <label>Or paste a link <input name="url" type="text" placeholder="Google Drive, Dropbox, or ...song.mp3" autocomplete="off"></label>
     <label>Name of the song <input name="title" type="text" autocomplete="off"></label>
     <p><button class="ui-btn" type="submit">Add it</button> <button class="ui-btn quiet" type="button" id="sidecopy">Copy it for my sidebar</button> <span role="status"></span></p>
-    <details><summary>Where do I get a link?</summary>
-      <p><b>Free old music:</b> find something on <a href="https://archive.org/details/audio" target="_blank">archive.org</a>. Under Download Options, open an <b>MP3</b> option such as VBR MP3, then right-click a song and copy the link. It ends in <b>.mp3</b>.</p>
-      <p><b>Your own file:</b> put it in Dropbox, click Share, copy the link and paste it here.</p>
-      <p>Google Drive, Spotify and YouTube links won't work here. Your blog is public, so use music you made or are allowed to share.</p></details>
+    <details><summary>How do I add a whole song?</summary>
+      <p>A file you choose here goes <b>inside your post</b>, so only a short one fits. For a whole song, use Google Drive:</p>
+      <ol>
+        <li>Open <a href="https://drive.google.com" target="_blank">drive.google.com</a> and drag your mp3 in.</li>
+        <li>Right-click it, then <b>Share</b>, then <b>Share</b> again. Under General access, choose <b>Anyone with the link</b>.</li>
+        <li>Click <b>Copy link</b> and paste it above.</li>
+      </ol>
+      <p><b>Free old music:</b> find something on <a href="https://archive.org/details/audio" target="_blank">archive.org</a>. Under Download Options, open an <b>MP3</b> option, then right-click a song and copy the link.</p>
+      <p>Your blog is public, so use music you made or are allowed to share.</p></details>
   </form>
   <form class="tray" id="picture" hidden>
     <label>Picture <input name="file" type="file" accept="image/*"></label>
@@ -185,7 +193,7 @@ function songLink(x){
   if (u.protocol !== "https:") throw "Paste a link that starts with https://";
   const h = u.hostname;
   if (/(^|\.)(spotify\.com|youtube\.com|youtu\.be|soundcloud\.com|music\.apple\.com)$/.test(h)) throw "That's a page with a player, not an mp3 file. See below for where to get a link.";
-  if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) throw "Google Drive won't play on a blog. Put the file in Dropbox instead.";
+  if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) throw "Open the file itself in Google Drive, click Share, and copy that link.";
   if (/(^|\.)archive\.org$/.test(h) && u.pathname.startsWith("/details/")) throw "Almost. On that page, open an MP3 option under Download Options and copy the link of one song.";
   if (/(^|\.)dropbox\.com$/.test(h)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
   return u.href;
@@ -196,20 +204,63 @@ const plays = url => new Promise((ok, no) => {
   a.onloadedmetadata = () => done(true); a.onerror = () => done(false);
   a.preload = "metadata"; a.src = url;
 });
-async function player(){
-  const f = document.getElementById("music"), url = songLink(f.url.value);
-  f.querySelector("[role=status]").textContent = "Listening...";
-  await plays(url);
-  // the colors come from the person's own blog
-  return `<figure style="margin:1.2em 0;padding:12px 16px;border:2px dashed var(--accent,#d4145a);background:var(--paper,#fffdf7);color:var(--ink,#1a1a1a);text-align:center"><figcaption style="margin-bottom:8px">&#9835; ${esc(f.title.value.trim()) || "now playing"}</figcaption><audio controls loop preload="none" style="width:100%" src="${esc(url)}"></audio></figure>`;
+// Google Drive won't hand over the mp3 itself, but its own small player can sit in a page and plays the whole song
+const driveId = x => (x.match(/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|(?:open|uc)\?(?:.*&)?id=)([\w-]{20,})/) || [])[1];
+// A file goes inside the post. Blogger pages get cut short near 1 MB, so keep it well under that.
+const MAX_SONG = 450 * 1024, musicForm = document.getElementById("music"), musicSay = musicForm.querySelector("[role=status]");
+let song = null; // { file, seconds, skip, fits }
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const isMp3 = f => /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";
+const asData = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+musicForm.elements.file.onchange = async e => {
+  const file = e.target.files[0]; song = null; document.getElementById("startrow").hidden = true; musicSay.textContent = "";
+  if (!file) return;
+  musicForm.elements.url.value = "";
+  const a = new Audio(), url = URL.createObjectURL(file);
+  const seconds = await new Promise(ok => { a.onloadedmetadata = () => ok(a.duration); a.onerror = () => ok(0); a.src = url; });
+  URL.revokeObjectURL(url);
+  if (!seconds) { e.target.value = ""; musicSay.textContent = "That file doesn't play in the browser. Try an mp3."; return; }
+  if (!musicForm.elements.title.value) musicForm.elements.title.value = file.name.replace(/\.[^.]+$/, "");
+  if (file.size <= MAX_SONG) { song = { file }; musicSay.textContent = "It fits. Click Add it."; return; }
+  if (!isMp3(file)) { e.target.value = ""; musicSay.textContent = "Too big to go inside a post. Use Google Drive for this one, see below."; return; }
+  // an mp3 can be cut anywhere; skip the tag at the front, which may hold a big cover picture
+  const h = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  const skip = h[0] === 73 && h[1] === 68 && h[2] === 51 ? 10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9]) : 0;
+  song = { file, seconds, skip, fits: Math.floor(MAX_SONG / ((file.size - skip) / seconds)) };
+  document.getElementById("startrow").hidden = false; musicForm.elements.start.max = Math.max(0, Math.floor(seconds - 5));
+  musicSay.textContent = `This song is ${clock(seconds)}. About ${song.fits} seconds fit inside a post. Choose where to start, or use Google Drive for all of it.`;
+};
+musicForm.elements.url.oninput = () => { musicForm.elements.file.value = ""; song = null; document.getElementById("startrow").hidden = true; };
+async function clip(){
+  if (!song.fits) return asData(song.file);
+  const from = Math.min(Math.max(0, +musicForm.elements.start.value || 0), Math.max(0, song.seconds - 5));
+  const at = song.skip + 200 + Math.floor(from * (song.file.size - song.skip) / song.seconds); // 200: step past the header that states the full length
+  const b = new Uint8Array(await song.file.slice(at, at + MAX_SONG).arrayBuffer());
+  let k = 0; while (k < b.length - 1 && !(b[k] === 255 && (b[k + 1] & 224) === 224)) k++;
+  return asData(new Blob([b.subarray(k)], { type: "audio/mpeg" }));
 }
+async function player(){
+  const typed = musicForm.elements.url.value, id = driveId(typed);
+  let inner;
+  if (song) inner = `<audio controls loop style="width:100%" src="${await clip()}"></audio>`;
+  else if (id) inner = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Music player" style="width:100%;height:170px;border:0" allow="autoplay"></iframe>`;
+  else {
+    if (!typed.trim()) throw "Choose a file or paste a link first.";
+    const url = songLink(typed); musicSay.textContent = "Listening...";
+    await plays(url);
+    inner = `<audio controls loop preload="none" style="width:100%" src="${esc(url)}"></audio>`;
+  }
+  // the colors come from the person's own blog
+  return `<figure style="margin:1.2em 0;padding:12px 16px;border:2px dashed var(--accent,#d4145a);background:var(--paper,#fffdf7);color:var(--ink,#1a1a1a);text-align:center"><figcaption style="margin-bottom:8px">&#9835; ${esc(musicForm.elements.title.value.trim()) || "now playing"}</figcaption>${inner}</figure>`;
+}
+const driveNote = () => driveId(musicForm.elements.url.value) ? " Open your site in a private window to check that other people can hear it too." : "";
 async function tryMusic(then){
   const say = document.querySelector("#music [role=status]");
   try { const html = await player(); say.textContent = await then(html); }
   catch (e) { say.textContent = typeof e === "string" ? e : "Something went wrong. Try again."; }
 }
-document.getElementById("music").onsubmit = e => { e.preventDefault(); tryMusic(html => { place("music", html); return "Added."; }); };
-document.getElementById("sidecopy").onclick = () => tryMusic(async html => { await navigator.clipboard.writeText(html); return "Copied. Paste it in Layout, Add a Gadget, HTML/JavaScript."; });
+document.getElementById("music").onsubmit = e => { e.preventDefault(); tryMusic(html => { place("music", html); return "Added." + driveNote(); }); };
+document.getElementById("sidecopy").onclick = () => tryMusic(async html => { await navigator.clipboard.writeText(html); return "Copied. Paste it in Layout, Add a Gadget, HTML/JavaScript." + driveNote(); });
 
 /* pictures: shrunk here and kept inside the post, so there is nothing to upload */
 async function shrink(file){
@@ -236,7 +287,8 @@ document.getElementById("picture").onsubmit = async e => {
   say.textContent = "Added."; f.reset();
 };
 try { src.value = localStorage.getItem("voices-draft") || START; } catch { src.value = START; }
-src.oninput = draw; draw();
+let later; // with music in it, wait for a pause in the typing so the player isn't rebuilt at every key
+src.oninput = () => { clearTimeout(later); /\[music \d+\]/.test(src.value) ? later = setTimeout(draw, 500) : draw(); }; draw();
 document.getElementById("copyall").onclick = async e => {
   const b = e.target, html = toHTML(src.value); let ok = true;
   try { await navigator.clipboard.writeText(html); }
