@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The voice system · Winter Camp Day 2</title>
+<title>Voices · Winter Camp Day 2</title>
 <link rel="stylesheet" href="voices.css">
 <style>
   :root{ --ink:#1a1a1a; --accent:#d4145a; --paper:#fffdf7; }
@@ -19,14 +19,37 @@
   .copy{ position:absolute; top:8px; right:8px; font:12px "Courier New",monospace; background:var(--accent); color:#fff; border:0; border-radius:4px; padding:4px 10px; cursor:pointer; }
   .passage{ background:var(--paper); border:2px solid var(--ink); border-radius:6px; padding:18px 22px; margin:14px 0; }
   .passage .label{ font:13px "Courier New",monospace; opacity:.6; display:block; margin-bottom:6px; }
-  @media (max-width:700px){ .voice{ grid-template-columns:1fr; } }
+  .btns{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .btns button{ font:700 15px "Courier New",monospace; padding:8px 12px; border:2px solid var(--ink); background:var(--paper); color:var(--ink); border-radius:4px; cursor:pointer; }
+  .btns button:hover, .btns button:focus-visible{ background:var(--ink); color:#fff; }
+  .desk{ display:grid; grid-template-columns:1fr 1fr; border:2px solid var(--ink); border-radius:6px; overflow:hidden; }
+  .desk textarea{ font:15px/1.6 "Courier New",monospace; padding:16px; min-height:320px; border:0; background:#1d1b22; color:#f1e9d2; resize:vertical; }
+  .desk .out{ padding:16px 20px; background:var(--paper); overflow:auto; overflow-wrap:anywhere; }
+  .out > :first-child{ margin-top:0; }
+  #msg{ min-height:1.6em; margin:8px 0; font-size:16px; }
+  #copyall{ font:700 17px "Courier New",monospace; padding:12px 22px; border:0; border-radius:4px; background:var(--accent); color:#fff; cursor:pointer; }
+  @media (max-width:700px){ .voice, .desk{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>The voice system</h1>
-  <p class="lede">Each voice is a class you can use in any post. Write in the post editor's <b>HTML view</b>, wrap words in a voice, and publish.<br>
-  The voices come with the CSS you copy from the <a href="tuner.html">Blog tuner</a>. Paste that into Blogger first.</p>
+  <h1>Voices</h1>
+  <p class="lede">Write on the left. See it on the right. When you like it, copy it into Blogger.</p>
+
+  <p><b>Select some words, then click a voice.</b> Or type the tags yourself.</p>
+  <div class="btns" id="btns"></div>
+  <div class="desk">
+    <textarea id="src" spellcheck="false" aria-label="Your writing"></textarea>
+    <div class="out" id="out" aria-label="Preview"></div>
+  </div>
+  <p id="msg" role="status"></p>
+  <button id="copyall">Copy for Blogger</button>
+  <ol>
+    <li>In Blogger, click <b>New post</b> and type a title.</li>
+    <li>Click the <b>pencil</b> at the far left of the toolbar and choose <b>HTML view</b>.</li>
+    <li>Delete anything in there, paste, and click <b>Publish</b>.</li>
+    <li>Look at it on your site. The voices only work if you already pasted the CSS from the <a href="tuner.html">Blog tuner</a>.</li>
+  </ol>
 
   <h2>1 · One passage, five ways</h2>
   <p>The same three sentences. Watch how the meaning shifts.</p>
@@ -64,6 +87,61 @@ const VOICES = [
   ["v-glitch",   "Bad signal: glitching",                       '<span class="v-glitch">are you still there?</span>'],
   ["v-other",    "Someone else: another person's words",       '<span class="v-other">you always say that</span>'],
 ];
+
+/* ---- the writing desk ---- */
+const src = document.getElementById("src"), out = document.getElementById("out"), msg = document.getElementById("msg");
+const START = `I left the party early.
+I said I was tired.
+
+<span class="v-shout">I wasn't tired.</span>`;
+// Blank line = new paragraph, line break = <br>. Text that already has <p> or <br> is left alone.
+function toHTML(t){
+  if (/<(p|br|div)\b/i.test(t)) return t.trim();
+  return t.trim().split(/\n\s*\n/).map(x => {
+    x = x.trim().replace(/\n/g, "<br>\n");
+    return /^<details/i.test(x) ? x : `<p>${x}</p>`;
+  }).join("\n");
+}
+function check(t){
+  const open = (t.match(/<span/gi) || []).length, close = (t.match(/<\/span>/gi) || []).length;
+  if (/=\s*[“”]/.test(t)) return "Curly quotes don't work in a tag. Retype them as straight quotes.";
+  if (open > close) return `You opened ${open} and closed ${close}. Is a </span> missing?`;
+  if (close > open) return `You closed ${close} but only opened ${open}. Delete the extra </span>.`;
+  return "";
+}
+function draw(){
+  out.innerHTML = toHTML(src.value); msg.textContent = check(src.value);
+  try { localStorage.setItem("voices-draft", src.value); } catch {}
+}
+function say(cls){
+  let a = src.selectionStart, b = src.selectionEnd;
+  while (a < b && /\s/.test(src.value[a])) a++;
+  while (b > a && /\s/.test(src.value[b - 1])) b--;
+  const words = src.value.slice(a, b);
+  if (!words) { msg.textContent = "Select some words on the left first."; return; }
+  const extra = cls === "v-redacted" ? ' tabindex="0"' : "";
+  const wrapped = cls === "v-secret"
+    ? `\n\n<details class="v-secret"><summary>don't open this</summary>${words}</details>\n\n`
+    : words.split(/(\n\s*\n)/).map(x => x.trim() ? `<span class="${cls}"${extra}>${x}</span>` : x).join("");
+  src.focus(); src.setSelectionRange(a, b);
+  // insertText keeps Cmd+Z working; setRangeText is the fallback
+  if (!document.execCommand("insertText", false, wrapped)) src.setRangeText(wrapped, a, b, "end");
+  draw();
+}
+for (const [cls] of VOICES){
+  const b = document.createElement("button"); b.type = "button";
+  b.textContent = cls.slice(2); b.onmousedown = e => e.preventDefault(); b.onclick = () => say(cls);
+  document.getElementById("btns").append(b);
+}
+try { src.value = localStorage.getItem("voices-draft") || START; } catch { src.value = START; }
+src.oninput = draw; draw();
+document.getElementById("copyall").onclick = async e => {
+  const b = e.target, html = toHTML(src.value); let ok = true;
+  try { await navigator.clipboard.writeText(html); }
+  catch { const a = document.createElement("textarea"); a.value = html; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
+  b.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => b.textContent = "Copy for Blogger", 1500);
+};
+
 const box = document.getElementById("voices");
 for (const [cls, desc, html] of VOICES){
   const el = document.createElement("div");

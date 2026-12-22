@@ -10,7 +10,7 @@ pages = {'handout.html':'handout/handout.html', 'tuner.html':'snippets/tuner.htm
          'effects.html':'snippets/effects.html',
          'voices.html':'snippets/voices-demo.html', 'voices.css':'snippets/voices.css'}
 for name, src in pages.items():
-    (site/name).write_text((root/src).read_text().replace('../snippets/', ''))
+    (site/name).write_text((root/src).read_text().replace('../snippets/', '').replace('voices-demo.html', 'voices.html'))
 (site/'.nojekyll').write_text('')
 (site/'index.html').write_text("""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,7 +28,7 @@ a{color:#b30f4a;font:700 1.15em "Courier New",monospace}
 <li><a href="handout.html">Handout</a><br>Every step, from signing up to changing how it looks.</li>
 <li><a href="tuner.html">Blog tuner</a><br>Turn the knobs, copy the CSS, paste it into Blogger.</li>
 <li><a href="effects.html">Effect box</a><br>Sparkles, stickers, a flashlight. Pick exactly 3.</li>
-<li><a href="voices.html">Voices</a><br>Whisper, shout, cross out, hide. Copy one into your post.</li>
+<li><a href="voices.html">Voices</a><br>Write your post here. Whisper, shout, cross out, hide.</li>
 </ol></main></body></html>
 """)
 print('docs/ ready:', ', '.join(sorted(f.name for f in site.iterdir() if not f.name.startswith('._'))))
