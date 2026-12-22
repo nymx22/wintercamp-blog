@@ -17,8 +17,7 @@ iframe{width:100%;height:100%;border:0;background:#fff}
 <form onsubmit="return false"><h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
 <button id="copy" type="button">Copy CSS</button></form>
 <iframe id="view" title="Blog preview"></iframe>
-<script id="css" type="text/plain">@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap');
-/* ===== CONTROL PANEL · turn these knobs ===== */
+<script id="css" type="text/plain">/* ===== CONTROL PANEL · turn these knobs ===== */
 :root{
   --bg: #f4f1ea;       /* page background */
   --paper: #fffdf7;    /* the sheet your posts sit on */
@@ -80,8 +79,14 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
    if you have it; otherwise the fallback after the comma is used.
    ========================================================== */
 
-/* Handwriting font. If it doesn't load, the fallback fonts are used.
-   Want another hand? Browse fonts.google.com → "Handwriting" and swap the name. */
+/* Handwriting font. @import does not work in Add CSS, because Blogger puts its own CSS
+   above yours, so the font file is linked directly. */
+@font-face{
+  font-family: 'Caveat';
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjcB9eIWpYT5Kmgq3sw.woff2) format('woff2');
+}
 
 
 /* ---- WHISPER · tiny, faint, tight -------------------------
@@ -196,7 +201,8 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
   color: #2f6fdb;
   font-style: italic;
 }
-.v-other::before{ content: "\2014  "; opacity: .5; }</script>
+.v-other::before{ content: "\2014  "; opacity: .5; }
+</script>
 <script>
 const SERIF="Georgia, 'Songti SC', serif",MONO="'Courier New', monospace",SANS="'Helvetica Neue', Arial, 'PingFang SC', sans-serif",COMIC="'Comic Sans MS', 'Kaiti SC', cursive",TIMES="'Times New Roman', 'Songti SC', serif";
 const FONTS={Georgia:SERIF,Typewriter:MONO,Clean:SANS,Comic:COMIC,Times:TIMES};

@@ -35,11 +35,11 @@ Each starts as ❓. Mark it ✅ or ❌ after testing on the test blog.
 - F2 ❓ `<Variable>` skin variables show up as pickers in Customize → Advanced for a custom layoutsVersion 3 theme.
 - F3 ❓ CSS custom properties (`--bg`) survive inside `<b:skin>`. Fallback: a separate `<style>` block.
 - F4 ✅ Add CSS exists and works on the built-in **Simple** theme (tested on a real blog 2026-12-22). Not tested on a custom theme.
-- F5 ❓ `<style>` and `class` attributes in post HTML view survive saving. (Rule regardless: no `<script>` in posts.)
+- F5 ✅ `class` attributes in post HTML view survive publishing (`<style>` in a post not tested). (Rule regardless: no `<script>` in posts.)
 - F6 ⚠️ On Simple, phones get a separate plain mobile theme **without our CSS** (checked with `?m=1`, 2026-12-22). Fix to confirm: Theme → ▾ → Mobile settings → Desktop.
 - F7 ✅ The HTML/JavaScript gadget runs `<script>`. (Third-party guides confirm it.)
 - F8 ✅ Google Fonts `<link>` works in the theme (self-closed tag, `&amp;` in the URL).
-- F9 ❓ (`@import` does reach the live page; whether the font shows needs a post that uses `v-hand`.) `@import` of the Google Font at the top of `voices.css` works when it's pasted into Add CSS. `@import` must be the very first rule, and Blogger may put other CSS before it. Fallback: add the font `<link>` in Edit HTML, or skip it and use the system handwriting fonts.
-- F10 ❓ `class` and `tabindex` on `<span>` and `<details>` survive in post HTML view after publishing (same check as F5).
+- F9 ❌ `@import` in Add CSS is ignored: Blogger puts about 7,000 characters of its own CSS above it (checked on the real blog 2026-12-22). `voices.css` now uses `@font-face`.
+- F10 ✅ `class` and `tabindex` survive in a published post. whisper, crossed and redacted work on the real blog (2026-12-22).
 - F11 ✅ Blogger saves non-English characters (emoji, dashes, block shapes) as codes like `&#11088;`, in gadgets and in Add CSS. They work in HTML but break inside `<style>` and `<script>` (found on the real blog, 2026-12-22). Keep emoji in HTML, use `\2014` style escapes in CSS. `effects.html` previews copy this behaviour.
 - F12 ⚠️ The Layout page sometimes loads without its Add a Gadget links and pencils. Refresh or use Chrome.
