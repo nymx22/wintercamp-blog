@@ -39,7 +39,7 @@
   .tray input[type=color]{ height:34px; padding:2px; }
   #decos button{ display:flex; align-items:center; gap:8px; font-size:14px; } #decos img{ max-height:26px; max-width:110px; }
   .desk .out:has(.post-frame){ background:#f4f1ea; }
-  .tray p{ margin:10px 0; } .tray summary{ cursor:pointer; }
+  .tray p{ margin:10px 0; } .tray [role=status]:not(:empty){ display:block; margin-top:10px; padding:8px 12px; background:var(--lav); font-weight:600; } .tray summary{ cursor:pointer; }
   .quiet{ background:var(--white); color:var(--ui); } .quiet:hover{ color:#fff; }
   @media (max-width:700px){ .tray label{ grid-template-columns:1fr; gap:2px; } .voice, .desk{ grid-template-columns:1fr; } .desk textarea{ border-right:0; border-bottom:1px solid var(--grey); } .voice pre{ margin-left:16px; } }
 </style>
@@ -63,7 +63,8 @@
       <ol>
         <li>Open <a href="https://drive.google.com" target="_blank">drive.google.com</a> and drag your mp3 in.</li>
         <li>Right-click it, then <b>Share</b>, then <b>Share</b> again. Under General access, choose <b>Anyone with the link</b>.</li>
-        <li>Click <b>Copy link</b> and paste it above.</li>
+        <li>Click <b>Copy link</b> and paste it above. Don't copy the address at the top of the browser: that one is for the whole folder.</li>
+        <li>More songs? Do this again for each one. Every song gets its own player.</li>
       </ol>
       <p><b>Free old music:</b> find something on <a href="https://archive.org/details/audio" target="_blank">archive.org</a>. Under Download Options, open an <b>MP3</b> option, then right-click a song and copy the link.</p>
       <p>Your blog is public, so use music you made or are allowed to share.</p></details>
@@ -240,6 +241,7 @@ function songLink(x){
   if (u.protocol !== "https:") throw "Paste a link that starts with https://";
   const h = u.hostname;
   if (/(^|\.)(spotify\.com|youtube\.com|youtu\.be|soundcloud\.com|music\.apple\.com)$/.test(h)) throw "That's a page with a player, not an mp3 file. See below for where to get a link.";
+  if (/(^|\.)drive\.google\.com$/.test(h) && u.pathname.includes("/folders/")) throw "That's the link to a folder. One link plays one song. In Google Drive, right-click the song itself, then Share, then Copy link.";
   if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) throw "Open the file itself in Google Drive, click Share, and copy that link.";
   if (/(^|\.)archive\.org$/.test(h) && u.pathname.startsWith("/details/")) throw "Almost. On that page, open an MP3 option under Download Options and copy the link of one song.";
   if (/(^|\.)dropbox\.com$/.test(h)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
@@ -311,7 +313,9 @@ async function tryMusic(then){
   try { const html = await player(); say.textContent = await then(html); }
   catch (e) { say.textContent = typeof e === "string" ? e : "Something went wrong. Try again."; }
 }
-document.getElementById("music").onsubmit = e => { e.preventDefault(); tryMusic(html => { place("music", html); return "Added." + driveNote(); }); };
+document.getElementById("music").onsubmit = e => { e.preventDefault(); tryMusic(html => { place("music", html); const note = driveNote();
+  musicForm.reset(); song = null; document.getElementById("startrow").hidden = true; // ready for the next song
+  return "Added below. To add another song, choose or paste it here." + note; }); };
 document.getElementById("sidecopy").onclick = () => tryMusic(async html => { await navigator.clipboard.writeText(html); return "Copied. Paste it in Layout, Add a Gadget, HTML/JavaScript." + driveNote(); });
 
 /* pictures: shrunk here and kept inside the post, so there is nothing to upload */
