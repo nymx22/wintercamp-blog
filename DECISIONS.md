@@ -24,6 +24,7 @@ Every decision about the workshop, with the reason. Newest at the bottom. When y
 | D18 | 2026-12-22 | **Shared theme is Simple** (settles D9). Not yet tested with our CSS on a real blog. | Contempo shortens posts on the homepage and strips line breaks; Simple is plainer and easier to cover. |
 | D19 | 2026-12-22 | **Handout is English only** (confirms D14 for the handout). Slides still have a small Chinese line. | The facilitator asked for it. |
 | D20 | 2026-12-22 | **Everything participants see is English only**, slides and tuner included. Speaker notes stay in Chinese. `SHOW_ZH` in the slides brings the Chinese lines back. | The facilitator asked for it. |
+| D21 | 2026-12-22 | **Materials are hosted on GitHub Pages** from `docs/`: https://nymx22.github.io/wintercamp-blog/ (settles D15). | Free, one link, stays up for later camps. |
 
 ## Facts we still have to check on a real blog (F-list)
 
