@@ -18,6 +18,8 @@ input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{he
 .window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
 .window::before{flex:none}.window{overflow:hidden}
 .two{display:flex!important;gap:6px;margin:0!important}#tbox [hidden],.two [hidden]{display:none}
+.two input[type=color]{flex:0 0 46px;width:46px}.two input[type=range]{flex:1;min-width:0}.two{align-items:center}.two output{flex:0 0 36px;font-size:12px;text-align:right}.hint{margin:2px 0 4px;font-size:13px}
+#tcolorrow .two{flex-wrap:wrap}#town{flex:1 0 90px;width:auto}#tfade{flex:1 0 100px!important}
 #knobs details{border-top:1px solid var(--grey)}#knobs details:last-child{border-bottom:1px solid var(--grey);margin-bottom:12px}
 #knobs summary{cursor:pointer;padding:9px 2px;font-weight:700}#knobs summary:hover{color:var(--ui)}#knobs details[open] summary{color:var(--ui)}#knobs details>div{padding-bottom:8px}#tbox>input[type=file]{padding-left:104px}#tsay:not(:empty){display:block;margin:4px 0 8px 104px;font-size:13px}
 form{display:flex;flex-direction:column}form>*{flex:none}#copy{position:sticky;bottom:-18px;z-index:2}
@@ -26,13 +28,13 @@ iframe{width:100%;flex:1;border:0;background:#fff}
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto;padding:14px 20px 30px 14px}}
 </style></head><body>
 <form onsubmit="return false"><h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs">
-<details name="part" open><summary>Colors</summary><div id="s-color"></div></details>
+<details name="part" open><summary>Colors</summary><div id="s-color"><p class="hint">Slide right to make a color see-through.</p></div></details>
 <details name="part"><summary>Fonts</summary><div id="s-font"></div></details>
 <details name="part"><summary>Blog title</summary><div id="tbox">
 <label>Style<select id="tlook"><option value="">plain</option><option value="shadow">shadow</option><option value="outline">outline</option><option value="glow">glow</option><option value="rainbow">rainbow</option><option value="label">on a label</option><option value="pic">My own picture or GIF...</option></select></label>
 <input type="file" id="tfile" accept="image/*" aria-label="Title picture">
 <label>Size<input type="range" id="tsize" min="16" max="120" value="40"></label>
-<label id="tcolorrow">Color<span class="two"><select id="town" aria-label="Title color"><option value="">accent</option><option value="1">my own</option></select><input type="color" id="tcolor" value="#1f35ff" aria-label="Pick the title color"></span></label>
+<label id="tcolorrow">Color<span class="two"><select id="town" aria-label="Title color"><option value="">accent</option><option value="1">my own</option></select><input type="color" id="tcolor" value="#1f35ff" aria-label="Pick the title color"><input type="range" id="tfade" min="0" max="90" step="5" value="0" aria-label="Title transparency"><output id="tfadesay">0%</output></span></label>
 <label>Place<select id="tplace"><option value="">left</option><option value="center">middle</option><option value="right">right</option></select></label>
 <label>Post titles<input type="range" id="psize" min="14" max="60" value="22"></label><span id="tsay" role="status"></span></div></details>
 <details name="part"><summary>Boxes</summary><div id="s-box"></div></details>
@@ -87,6 +89,9 @@ const P={
 'hospital hallway':['#dfeee6','#f7fbf9','#24423a','#2b7d68',SANS,SANS,15,0,0,.05,0,2]};
 const base=document.getElementById('css').textContent,knobs=document.getElementById('knobs'),I={};
 const PART={bg:'color',paper:'color',ink:'color',accent:'color','font-body':'font','font-title':'font',size:'font',radius:'box',tilt:'box',edge:'box',grain:'mood',wobble:'mood'};
+// How see-through each color is, in percent. The background has no slider, because nothing is behind it.
+const FADE={},fadeSay=()=>{for(const n in FADE)FADE[n].nextElementSibling.value=FADE[n].value+'%';};
+const see=(hex,f)=>+f?`rgba(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')}, ${(100-f)/100})`:hex;
 for(const [n,name,t,min,max,step] of K){
  const l=document.createElement('label');l.append(name);
  const e=document.createElement(t==='font'?'select':'input');
@@ -97,7 +102,13 @@ for(const [n,name,t,min,max,step] of K){
   group('More',[['Any font by name...',ANY],['My own font file...',FILE]]);
  }
  else if(t==='color')e.type='color';else Object.assign(e,{type:'range',min,max,step});
- e.oninput=draw;I[n]=e;l.append(e);const part=document.getElementById('s-'+PART[n]);part.append(l);
+ e.oninput=draw;I[n]=e;
+ if(t==='color'&&n!=='bg'){
+  const two=document.createElement('span'),f=document.createElement('input');two.className='two';
+  Object.assign(f,{type:'range',min:0,max:n==='paper'?100:90,step:5,value:0,oninput:draw});f.setAttribute('aria-label',name+' transparency');e.setAttribute('aria-label',name+' color');
+  FADE[n]=f;two.append(e,f,document.createElement('output'));l.append(two);
+ }else l.append(e);
+ const part=document.getElementById('s-'+PART[n]);part.append(l);
  if(t==='font'){
   const box=document.createElement('div');box.className='any';box.hidden=true;
   box.innerHTML='<div data-for="any"><input type="text" list="local" placeholder="Font name, then Enter"><button type="button" hidden>Show fonts on my computer</button></div><div data-for="file"><input type="file" accept=".ttf,.otf,.woff,.woff2"></div><span role="status"></span><a data-for="any" href="https://fonts.google.com" target="_blank">See all Google fonts</a>';
@@ -137,14 +148,14 @@ for(const [n,name,t,min,max,step] of K){
 }
 async function load(v,say,box){const n=nameOf(v);if(!n)return;try{await getFont(n);draw();}catch{box.hidden=false;box.querySelectorAll('[data-for]').forEach(x=>x.hidden=true);say.textContent="That font didn't load. Check the wifi, then pick it again.";}}
 const val=n=>special(I[n].value)?I[n].dataset.now:I[n].value;
-function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+val(n)+u+';');}
+function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+(FADE[n]?see(val(n),FADE[n].value):val(n))+u+';');}
  const faces=[...new Set([nameOf(val('font-body')),nameOf(val('font-title'))])].filter(n=>FACES[n]).map(n=>FACES[n]);
  return (faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s)+wallCss()+titleCss();}
 // The blog title. Nothing is added to the CSS until something here changes.
-const el=id=>document.getElementById(id),T={look:el('tlook'),size:el('tsize'),own:el('town'),color:el('tcolor'),place:el('tplace'),post:el('psize')},T0=Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value]));
+const el=id=>document.getElementById(id),T={look:el('tlook'),size:el('tsize'),own:el('town'),color:el('tcolor'),place:el('tplace'),fade:el('tfade'),post:el('psize')},T0=Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value]));
 let titlePic=null;
 function titleCss(){
- const v=k=>T[k].value,look=v('look'),c=v('own')?v('color'):'var(--accent)',h='.Header h1, .Header h1 a',out=[];
+ const v=k=>T[k].value,look=v('look'),c=v('own')?see(v('color'),v('fade')):'var(--accent)',solid=+FADE.paper.value?I.paper.value:'var(--paper)',h='.Header h1, .Header h1 a',out=[];
  const paper=wall.value==='file'||wall.value==='link'?'var(--paper)':'transparent'; // keep the paper that wallpapers add
  if(look==='pic'&&titlePic)out.push(`/* the words are still there for screen readers and search */
 .Header h1{ font-size: 0 !important; box-sizing: border-box; width: ${v('size')*8}px; max-width: 100%; aspect-ratio: ${titlePic.w} / ${titlePic.h}; padding: 0 !important; background: url("${titlePic.src}") center / contain no-repeat !important; }
@@ -153,16 +164,16 @@ function titleCss(){
   if(v('size')!==T0.size)out.push(`.Header h1{ font-size: ${v('size')}px !important; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }`);
   if(v('own'))out.push(`${h}{ color: ${c} !important; }`);
   if(look==='shadow')out.push('.Header h1{ text-shadow: .07em .07em 0 var(--ink) !important; }');
-  if(look==='glow')out.push(`.Header h1{ text-shadow: 0 0 .15em ${c}, 0 0 .5em ${c} !important; }\n${h}{ color: var(--paper) !important; }`);
+  if(look==='glow')out.push(`.Header h1{ text-shadow: 0 0 .15em ${c}, 0 0 .5em ${c} !important; }\n${h}{ color: ${solid} !important; }`);
   if(look==='outline')out.push(`${h}{ color: transparent !important; -webkit-text-stroke: .035em ${c}; }`);
   if(look==='rainbow')out.push(`.Header h1{ width: fit-content; background: linear-gradient(90deg, #e6262e, #f28c1b, #e0b800, #21a144, #2467e0, #8b36c9) text, linear-gradient(${paper}, ${paper}) !important; }\n${h}{ color: transparent !important; }`);
-  if(look==='label')out.push(`.Header h1{ width: fit-content; padding: .15em .5em !important; background: ${c} !important; }\n${h}{ color: var(--paper) !important; }`);
+  if(look==='label')out.push(`.Header h1{ width: fit-content; padding: .15em .5em !important; background: ${c} !important; }\n${h}{ color: ${solid} !important; }`);
  }
  if(v('place'))out.push(`.Header h1{ width: ${look==='pic'&&titlePic?v('size')*8+'px':'fit-content'}; margin-left: auto !important; margin-right: ${v('place')==='center'?'auto':'0'} !important; }\n.Header .description{ text-align: ${v('place')}; }`);
  if(v('post')!==T0.post)out.push(`h3.post-title, h3.post-title a{ font-size: ${v('post')}px !important; line-height: 1.2; }`);
  return out.length?'\n/* Your titles */\n'+out.join('\n')+'\n':'';
 }
-function titleSync(){const pic=T.look.value==='pic';el('tfile').hidden=!pic;el('tcolorrow').hidden=pic||T.look.value==='rainbow';T.color.hidden=!T.own.value;}
+function titleSync(){const pic=T.look.value==='pic';el('tfile').hidden=!pic;el('tcolorrow').hidden=pic||T.look.value==='rainbow';T.color.hidden=T.fade.hidden=el('tfadesay').hidden=!T.own.value;}
 for(const k in T)T[k].oninput=()=>{titleSync();el('tsay').textContent=T.look.value==='pic'&&!titlePic?'Choose a picture. PNGs with a see-through background look best.':'';draw();};
 el('tfile').onchange=async()=>{
  const f=el('tfile').files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image(),gif=f.type==='image/gif',MAX=100*1024;let note='';
@@ -232,13 +243,14 @@ wallFile.onchange=async()=>{
 };
 // Remember everything on this computer, so people can come back and change one thing
 let ready=false;
-function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),wall:wall.value,fit:wallFit.value,x:wallX.value,y:wallY.value,size:wallSize.value,link:wallLink.value,data:wallData,title:Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value])),titlePic}));}catch{}}
+function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),fade:Object.fromEntries(Object.entries(FADE).map(([n,e])=>[n,e.value])),wall:wall.value,fit:wallFit.value,x:wallX.value,y:wallY.value,size:wallSize.value,link:wallLink.value,data:wallData,title:Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value])),titlePic}));}catch{}}
 function restore(){
  let o;try{o=JSON.parse(localStorage.getItem('tuner'));}catch{}
  if(o&&o.knobs){
   for(const [n,,t] of K){const v=o.knobs[n];if(v==null)continue;
    if(t!=='font'||[...I[n].options].some(x=>x.value===v)){I[n].value=v;if(t==='font')I[n].oninput();}
    else if(nameOf(v))I[n].bring(nameOf(v));}
+  for(const n in FADE)FADE[n].value=(o.fade&&o.fade[n])||0;
   wallData=o.data||'';wall.value=o.wall||'';wallFit.value=o.fit||'repeat';wallLink.value=o.link||'';wallX.value=o.x??50;wallY.value=o.y??50;wallSize.value=o.size??60;
   for(const k in T)if(o.title&&o.title[k]!=null)T[k].value=o.title[k];titlePic=o.titlePic||null;
  }
@@ -257,8 +269,8 @@ wide.oninput=fit;new ResizeObserver(fit).observe(view.parentElement);
 view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.Header h1{font-size:40px;font-weight:400;margin:0 0 10px}.post-title{font-size:22px;font-weight:400;margin:.75em 0 0}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description"><span>things I took and never posted</span></p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
 // the preview's links are fake: without this, a click loads the tuner inside itself
 view.onload=()=>{view.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});draw();};
-function draw(){const s=view.contentDocument&&view.contentDocument.getElementById('live');if(s)s.textContent=css();save();}
-function preset(v){K.forEach(([n],i)=>I[n].value=v[i]);document.querySelectorAll('#s-font .any').forEach(b=>b.hidden=true);draw();}
+function draw(){fadeSay();el('tfadesay').value=T.fade.value+'%';const s=view.contentDocument&&view.contentDocument.getElementById('live');if(s)s.textContent=css();save();}
+function preset(v){K.forEach(([n],i)=>I[n].value=v[i]);for(const n in FADE)FADE[n].value=0;document.querySelectorAll('#s-font .any').forEach(b=>b.hidden=true);draw();}
 for(const n in P){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>preset(P[n]);document.getElementById('presets').append(b);}
 preset(P.notebook);restore();
 document.getElementById('copy').onclick=async e=>{const b=e.target;let ok=true;

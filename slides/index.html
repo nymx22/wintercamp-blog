@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winter Camp · Day 2 · Make a blog that looks like you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=EB+Garamond:ital,wght@1,500&family=IBM+Plex+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
+/* Look taken from "A history of blogging": blue page, ghost words, grey panel, little browser windows. */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b1916;overflow:hidden}
-:root{--deep:#10241f;--cream:#f3ead7;--pink:#ff8fb8;--sun:#ffd166;--line:#48655c}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:var(--deep);color:var(--cream);font:38px/1.4 Verdana,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;grid-template-columns:1fr 380px}
-#main{padding:80px 70px 70px 100px;display:flex;flex-direction:column;justify-content:center;min-width:0}
-#side{border-left:3px dashed var(--line);padding:80px 40px 50px;display:flex;flex-direction:column;gap:44px;font-size:26px}
-#side h4{margin:0 0 12px;font:italic 30px Georgia,"Songti SC",serif;color:var(--sun)}
-#parts{list-style:none;margin:0;padding:0}
-#parts li{padding:5px 0;opacity:.6}
-#parts li.on{opacity:1;color:var(--pink);font-weight:bold}
-#clock{font-size:40px;font-weight:bold;font-variant-numeric:tabular-nums}
-#timer{font-size:72px;font-weight:bold;color:var(--sun);font-variant-numeric:tabular-nums;line-height:1.1}
-#page{margin-top:auto;font-variant-numeric:tabular-nums}
+html,body{margin:0;height:100%;background:#1a2fe0;overflow:hidden}
+:root{--blue:#1f35ff;--ink:#17171f;--deep:#2020c0;--panel:#d5d4da;--white:#eeeef0;--grey:#6f6e7e;--shade:#22233f;--peri:#bdc6f0;--lav:#d6d0ee;--sky:#c2d0ff;--violet:#8d6fd6;
+ --serif:"EB Garamond",Garamond,Georgia,"Songti SC",serif;--sans:"IBM Plex Sans","Helvetica Neue",Arial,"PingFang SC",sans-serif;--pixel:"Pixelify Sans","Courier New",monospace}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--blue);color:var(--white);font:40px/1.4 var(--sans)}
+#ghost{position:absolute;inset:-22px -40px auto;font:italic 500 74px/86px var(--serif);color:#fff;opacity:.13;user-select:none;pointer-events:none}
+#main{position:absolute;inset:0}
+#eyebrow{position:absolute;left:112px;top:96px;font:26px/1.2 var(--pixel);letter-spacing:.04em;text-transform:uppercase}
+.num{font-family:var(--sans);font-weight:600}
+#foot{position:absolute;left:112px;bottom:26px;font:26px/1.2 var(--pixel)}
+#tbox{position:absolute;right:80px;top:84px;background:var(--white);color:var(--ink);border:2px solid var(--shade);box-shadow:9px 10px 0 var(--shade);padding:44px 34px 12px;text-align:center}
+#tbox::before{content:"";position:absolute;inset:0 0 auto;height:34px;background:var(--lav)}
+#timer{font:700 66px/1.1 var(--sans);font-variant-numeric:tabular-nums}
 
 /* two languages: L swaps which one is big */
 .t{display:flex;flex-direction:column}
@@ -25,45 +27,76 @@ html,body{margin:0;height:100%;background:#0b1916;overflow:hidden}
 body.zh .t .zh{font-size:1em;opacity:1;order:-1}
 body.zh .t .en{font-size:.68em;opacity:.78;line-height:1.4}
 
-h1{font:700 82px/1.12 Georgia,"Songti SC",serif;margin:0 0 44px;text-wrap:balance}
-h1.big{font-size:128px}
-h1 .zh{font-size:.5em;margin-top:10px}
-body.zh h1 .en{font-size:.5em;margin-top:10px}
-ul.l,ol.l{margin:0;padding-left:1.2em}
-.l li{margin:0 0 22px;padding-left:.2em}
-.l li::marker{color:var(--pink)}
-a{color:var(--sun)}
-code{font-family:"Courier New",monospace;font-weight:bold;color:var(--sun)}
-.check{margin-top:34px;padding:22px 30px;border:3px solid var(--sun);border-radius:8px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
-.box{border:3px solid var(--line);border-radius:8px;padding:28px 30px}
-.box b{font:700 46px Georgia,serif;color:var(--pink);display:block;margin-bottom:10px}
-.box .t{font-size:32px}
-.qr{display:flex;align-items:center;gap:36px;margin-top:50px}
-.qr img{width:230px;height:230px;border:14px solid #fff;border-radius:8px;image-rendering:pixelated}
-.qr b{display:block;color:var(--sun);font-size:42px;margin-top:8px}
-.tag{display:flex;flex-wrap:wrap;gap:18px 26px;margin:0 0 44px;font-size:38px}
-.tag>span{display:flex;flex-direction:column;border-bottom:5px solid var(--pink)}
-.tag small{order:-1;font-size:26px;color:var(--pink)}
-.tag u{text-decoration:none;background:var(--sun);color:var(--deep);padding:0 6px}
-.eq{display:flex;align-items:center;gap:30px;font-size:44px}
-.eq .box{flex:1;text-align:center}
-.paper{--ink:#1a1a1a;--accent:#c2185b;background:#fffdf7;color:#1a1a1a;border-radius:8px;padding:30px 40px;font:36px/1.5 Georgia,serif;margin:0 0 20px}
+h1{position:absolute;left:112px;top:134px;margin:0;font:italic 500 98px/1.05 var(--serif);letter-spacing:-.02em;white-space:nowrap;text-shadow:4px 4px 0 var(--shade)}
+.panel{position:absolute;left:80px;right:80px;top:276px;bottom:84px;background:var(--panel);color:var(--ink);border:3px solid var(--shade);box-shadow:9px 10px 0 var(--shade);padding:44px 50px;display:flex;flex-direction:column;gap:30px}
+.row{flex:1;min-height:0;display:flex;gap:70px;align-items:center}
+.txt{flex:1;min-width:0;font-size:46px}
+.txt>p,.txt>.t{margin:26px 0 0}
+.art{flex:none;width:520px}
+/* cover: big title on the left, a panel with a picture on the right */
+.cover h1{position:static;font-size:164px;line-height:.98;white-space:normal;text-wrap:balance}
+.cover .left{position:absolute;left:112px;top:170px;bottom:110px;width:900px;display:flex;flex-direction:column;justify-content:center;gap:34px;font-size:44px}
+.cover .panel{left:1070px;right:110px;top:270px;bottom:170px;align-items:center;justify-content:center}
+.cover .art{width:600px}
+
+ul.l,ol.l{margin:0;padding:0;list-style:none;counter-reset:n}
+.l li{counter-increment:n;position:relative;margin:0 0 24px;padding-left:76px}
+.l li:last-child{margin-bottom:0}
+.l li::before{content:counter(n);position:absolute;left:0;top:8px;width:48px;height:48px;font:700 30px/48px var(--sans);text-align:center;background:var(--deep);color:#fff}
+ul.l li::before{content:"";width:22px;height:22px;top:18px;left:14px}
+a{color:var(--deep);text-underline-offset:.15em}
+code{font-family:"Courier New",monospace;font-weight:bold;color:var(--deep)}
+.check{border-left:7px solid var(--deep);padding:8px 0 8px 30px;font-size:38px}
+
+/* little browser windows */
+.box,.win,.paper{position:relative;background:var(--white);color:var(--ink);border:2px solid var(--grey);box-shadow:9px 10px 0 var(--grey);padding:74px 36px 32px}
+.box::before,.win::before,.paper::before{content:"";position:absolute;inset:0 0 auto;height:44px;background:radial-gradient(circle at 24px 22px,var(--deep) 5px,transparent 6px),radial-gradient(circle at 44px 22px,var(--grey) 5px,transparent 6px),radial-gradient(circle at 64px 22px,var(--grey) 5px,transparent 6px),var(--bar,var(--peri))}
+.box:nth-child(even),.paper:nth-child(even){--bar:var(--lav)}
+.box:nth-child(3n),.paper:nth-child(3n){--bar:var(--sky)}
+.box .t,.box p{font-size:42px}
+.eq .box .t{font-size:58px}
+.box b,.win b{font:italic 500 62px/1.1 var(--serif);display:block;margin-bottom:10px}
+.box p{margin:.35em 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.eq{display:flex;align-items:center;gap:34px;font:600 70px var(--pixel);color:var(--deep)}
+.eq .box{flex:1;text-align:center;font:italic 500 54px/1.15 var(--serif)}
+.paper{font:36px/1.45 Georgia,serif;padding:64px 36px 20px;margin:0 0 30px;--accent:#2020c0}
+.paper:last-child{margin-bottom:0}
+.qr{text-align:center;font-size:34px}
+.qr img{width:330px;height:330px;border:18px solid #fff;image-rendering:pixelated;margin-bottom:22px}
+.qr b{display:block;color:var(--deep);font:700 34px var(--sans);margin-top:10px}
+.tag{display:flex;flex-wrap:wrap;gap:18px 30px;margin:0 0 44px;font-size:42px}
+.tag>span{display:flex;flex-direction:column;border-bottom:6px solid var(--deep)}
+.tag small{order:-1;font:28px var(--pixel);color:var(--deep)}
+.tag u{text-decoration:none;background:var(--deep);color:#fff;padding:0 6px}
+
+/* pieces of the pictures */
+.win i{display:block;height:9px;margin:18px 0;background:var(--grey);width:var(--w,100%)}
+.win i.b{height:14px;background:var(--deep)}
+.win label{font:26px var(--pixel);display:block;margin-top:14px}
+.field{background:var(--lav);height:64px;padding:8px 18px;font:32px/48px var(--pixel)}
+.btn{display:inline-block;background:var(--deep);color:#fff;font:28px var(--pixel);padding:10px 28px;margin-top:22px}
+.friends{display:flex;gap:18px;margin:18px 0}.friends u{width:62px;height:62px;border-radius:50%;background:var(--grey)}.friends u:nth-child(even){background:var(--violet)}
+.slider{height:8px;background:var(--grey);margin:46px 0;position:relative}.slider::after{content:"";position:absolute;left:var(--x);top:-18px;width:26px;height:44px;background:var(--deep)}
+.big-t{font:italic 500 120px/1 var(--serif);text-align:center;padding:30px 0}
+svg.heart{width:96px;fill:var(--deep);display:block}
+svg.spark{position:absolute;width:64px;fill:#fff}
+.hearts{position:relative;height:250px}.hearts svg{position:absolute}
 
 /* live control panel */
-#mini{--bg:#f4f1ea;--ink:#1a1a1a;--accent:#c2185b;--font:Georgia,serif;--radius:6px;--tilt:0deg;background:var(--bg);color:var(--ink);font-family:var(--font);padding:44px 40px;height:560px;transition:background .5s,color .5s;border-radius:8px;overflow:hidden}
+#mini{--bg:#f4f1ea;--ink:#1a1a1a;--accent:#c2185b;--font:Georgia,serif;--radius:6px;--tilt:0deg;background:var(--bg);color:var(--ink);font-family:var(--font);padding:40px;height:430px;border:2px solid var(--grey);box-shadow:9px 10px 0 #6f6e7e;transition:background .5s,color .5s;overflow:hidden}
 #mini h3{margin:0 0 20px;font-size:52px;color:var(--accent)}
 #mini div{border:3px solid var(--ink);border-radius:var(--radius);transform:rotate(var(--tilt));padding:24px 28px;font-size:30px;transition:.5s}
 #mini u{color:var(--accent)}
-#knobs{margin:0;font:bold 32px/1.75 "Courier New",monospace;height:470px;white-space:pre-wrap}
-#knobs span{display:block;padding:0 14px;border-radius:4px}
-#knobs span.hl{background:#35524a;color:var(--sun)}
-.pre{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
-.pre button{font:bold 26px Verdana,sans-serif;padding:12px 20px;border:3px solid var(--pink);background:none;color:var(--cream);border-radius:6px;cursor:pointer}
-.pre button:hover,.pre button:focus-visible{background:var(--pink);color:var(--deep);outline:none}
+#knobs{margin:0;font:bold 32px/1.75 "Courier New",monospace;height:430px;white-space:pre-wrap}
+#knobs span{display:block;padding:0 14px}
+#knobs span.hl{background:var(--deep);color:#fff}
+.pre{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px}
+.pre button{font:28px var(--pixel);padding:12px 24px;border:2px solid var(--deep);background:var(--white);color:var(--deep);cursor:pointer}
+.pre button:hover,.pre button:focus-visible{background:var(--deep);color:#fff;outline:none}
 
-#notes{position:absolute;left:0;right:0;bottom:0;background:#fff7d6;color:#222;font:30px/1.5 "PingFang SC",Verdana,sans-serif;padding:26px 100px;display:none;border-top:4px solid var(--sun)}
+#notes{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#222;font:30px/1.5 "PingFang SC",sans-serif;padding:26px 112px;display:none;border-top:4px solid var(--shade)}
 body.notes #notes{display:block}
 
 /* copied from snippets/voices.css, without the web font */
@@ -155,18 +188,16 @@ body.notes #notes{display:block}
 </head>
 <body>
 <div id="stage">
+  <div id="ghost" aria-hidden="true"></div>
   <div id="main"></div>
-  <aside id="side">
-    <div><h4>archive</h4><ul id="parts"></ul></div>
-    <div><h4>minutes</h4><div id="clock"></div></div>
-    <div id="tbox"><h4>timer</h4><div id="timer"></div></div>
-    <div id="page"></div>
-  </aside>
+  <div id="eyebrow"></div>
+  <div id="tbox"><div id="timer"></div></div>
+  <div id="foot"></div>
   <div id="notes"></div>
 </div>
 <script>
 /* ============ 开场前改这里 / EDIT BEFORE THE WORKSHOP ============ */
-const LINK_SHEET = "(link sheet URL)";   // 大家贴博客网址的共享表格
+const LINK_SHEET = '<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/18HFrLgMCpBOVaJ9l6B_2zhLby0aUm0V75kKz1hO2u48/edit">our shared sheet</a>, number 6 on the workshop page';   // 大家贴博客网址的共享表格
 const MATERIALS  = "nymx22.github.io/wintercamp-blog";    // 代码片段、讲义放在哪
 /* QR code for https://nymx22.github.io/wintercamp-blog/ . Make a new one if MATERIALS changes. */
 const QR = "data:image/png;base64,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";
@@ -178,79 +209,102 @@ const h  = (en,zh,c="")=>`<h1 class="${c}">${t(en,zh)}</h1>`;
 const li = (tag,...xs)=>`<${tag} class="l">${xs.map(x=>`<li>${t(...x)}</li>`).join("")}</${tag}>`;
 const ck = (en,zh)=>`<div class="check">${t(en,zh)}</div>`;
 
+/* small pictures, used in "a" below */
+// the pixel font's 2 looks like 8 and its 5 looks like S, so numbers use the plain font
+const num = x=>x.replace(/\d+/g,d=>`<span class="num">${d}</span>`);
+const HEART = (x="")=>`<svg class="heart" ${x} viewBox="0 0 9 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>`;
+const SPARK = x=>`<svg class="spark" style="${x}" viewBox="0 0 11 11"><path d="M5 0h1v4h1v1h4v1H7v1H6v4H5V7H4V6H0V5h4V4h1z"/></svg>`;
+const win = (body,bar="peri")=>`<div class="win" style="--bar:var(--${bar})">${body}</div>`;
+const lines = (...w)=>w.map((x,k)=>`<i class="${k?"":"b"}" style="--w:${x}%"></i>`).join("");
+const ART = {
+ blog:   win(`<b>my blog</b>${HEART()}${lines(80,95,70)}`),
+ login:  win(`<b>welcome back</b><label>username</label><div class="field">xX_you_2010_Xx</div><span class="btn">Sign in</span>`,"lav"),
+ parts:  win(`<div style="display:grid;grid-template-columns:2fr 1fr;gap:28px"><div>${lines(90,100,80,95,60)}</div><div style="background:var(--lav);padding:4px 18px">${lines(80,100,70)}</div></div>`,"sky"),
+ post:   win(`<b>New post</b><label>title</label><div class="field">hello</div>${lines(60,90)}<span class="btn">Publish</span>`,"lav"),
+ room:   win(`<b>my little room</b><div class="field" style="height:110px">header image</div>${lines(70,100,85)}`,"sky"),
+ knobs:  win(`<b>tuner</b>${[20,70,45,85].map(x=>`<div class="slider" style="--x:${x}%"></div>`).join("")}`),
+ stamps: win(`<b>click me</b><div class="hearts">${[[0,60,-12,90],[110,0,8,120],[270,40,-6,80],[70,150,14,80],[230,140,-10,110]].map(([x,y,r,w])=>HEART(`style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)"`)).join("")}</div>`,"lav"),
+ lists:  win(`<b>next year</b>${lines(75,90,60,80,68,85)}`,"lav"),
+ voices: win(`<div style="font:38px/1.7 Georgia,serif;--accent:#2020c0"><span class="v-shout" style="font-size:1.6em">I moved</span><br><span class="v-whisper">I called back</span><br><span class="v-crossed">I wasn't scared</span><details class="v-secret" style="margin:.4em 0 0"><summary>a wish</summary>not telling.</details></div>`,"sky"),
+ wish:   win(`<b>A wish for you</b><span class="v-other" style="color:var(--deep)">one line of yours</span>${lines(70,90,55)}${HEART('style="width:64px;margin-left:auto"')}`,"lav"),
+ friends:win(`<b>Blog List</b><div class="friends"><u></u><u></u><u></u><u></u></div>${lines(80,95,60)}<label>everyone in this room</label>`,"sky"),
+ pause:  win(`<div class="big-t">10 min</div>${HEART('style="margin:0 auto 20px"')}`,"lav"),
+ star:   win(`<b>make a wish</b><div style="text-align:center;padding:26px 0">${SPARK("position:static;width:210px;fill:var(--deep)")}</div><label>${num("published December 31, 2027")}</label>`),
+};
 const PARTS = ["Look","Build","Tune","Write","Connect"];
 
 /* 每页：p 第几部分(0-4) · m 时间段 · timer 倒计时分钟(可省) · n 讲者备注 · b 内容
+   f 页脚的文件名 · w 背景里的字 · a 右边的小图（ART 里的名字，可省）
    想删一页就删掉整个 { }，想换顺序就整块剪切 */
 const SLIDES = [
-{p:0,m:"0–15",n:"等人到齐。确认每个人都能在自己电脑上登录 Google 账号，这是最容易卡住的一步。",
+{f:"index",w:"Hello Blog · Winter Camp · Welcome Home",p:0,m:"0–15",n:"等人到齐。确认每个人都能在自己电脑上登录 Google 账号，这是最容易卡住的一步。",
  b:h("Make a blog that looks like you","做一个长得像你的博客","big")+t("Winter Camp · Meet me in Utopia · Day 2","冬令营第二天")+`<div class="qr"><img src="${QR}" alt="QR code for the workshop page"><div>${t("Open this on your laptop:","在电脑上打开：")}<b>${MATERIALS}</b></div></div>`},
 
-{p:0,m:"0–15",n:"自我介绍 1 分钟，然后讲今天会带走什么。不用解释技术。",
+{f:"leave-with",w:"Colors · Voices · Neighbors · Hello Blog",a:"blog",p:0,m:"0–15",n:"自我介绍 1 分钟，然后讲今天会带走什么。不用解释技术。",
  b:h("What you'll leave with","今天结束时你会有")+li("ul",["A blog with your own colors, fonts and effects","一个有你自己颜色、字体和效果的博客"],["A first post, written in more than one voice","第一篇帖子，用不止一种语气写"],["A sidebar that links to everyone in this room","一个侧栏，链接到在场的每一个人"])},
 
-{p:0,m:"0–15",timer:10,n:"你先说自己的旧网名做示范。每人 30–60 秒，不追问。",
- b:h("What was your old username?","你以前的网名叫什么？")+t("Or: a blog you still remember.","或者：一个你到现在还记得的博客。")},
+{f:"username",w:"Old Name · Log In · Who Were You",a:"login",p:0,m:"0–15",timer:10,n:"你先说自己的旧网名做示范。每人 30–60 秒，不追问。",
+ b:h("What was your old username?","你以前的网名叫什么？","big")+t("Or: a blog you still remember.","或者：一个你到现在还记得的博客。")},
 
-{p:0,m:"15–35",n:"直接点开链接滚动看，每个站 1 分钟左右。这几个链接 12/21 测过能打开。",
+{f:"references",w:"Diary · Collection · Fiction · Room",p:0,m:"15–35",n:"直接点开链接滚动看，每个站 1 分钟左右。这几个链接 12/21 测过能打开。",
  b:h("Blogs that look like someone","一眼就知道是谁的博客")+`<div class="cols"><div class="box"><b>Blogger</b><p><a target="_blank" href="https://scarfolk.blogspot.com">Scarfolk</a></p><p><a target="_blank" href="https://monsterbrains.blogspot.com">Monster Brains</a></p></div><div class="box"><b>Neocities</b><p><a target="_blank" href="https://cloverbell.neocities.org">Cloverbell</a></p><p><a target="_blank" href="https://inkcaps.neocities.org">inkcaps</a></p><p><a target="_blank" href="https://velvetblue.neocities.org">velvetblue</a></p></div></div>`},
 
-{p:0,m:"15–35",timer:8,n:"3–4 人一组，8 分钟拆，然后每组讲 1 分钟。",
+{f:"take-it-apart",w:"Voice · Sidebar · Layout · Steal This",a:"parts",p:0,m:"15–35",timer:8,n:"3–4 人一组，8 分钟拆，然后每组讲 1 分钟。",
  b:h("Pick one. Take it apart.","选一个，把它拆开看")+li("ol",["What voice does it speak in?","它用什么语气说话？"],["What's in the sidebar?","侧栏里放了什么？"],["What's unusual about the layout or text?","排版或文字哪里不寻常？"],["What do you want to steal?","你想偷走哪一点？"])},
 
-{p:1,m:"35–45",n:"关键句：换主题不会动你的文章。之后所有改动都是在改“样子”这一半。",
+{f:"how-it-works",w:"Posts · Theme · Page",p:1,m:"35–45",n:"关键句：换主题不会动你的文章。之后所有改动都是在改“样子”这一半。",
  b:h("How a blog works","博客是怎么运作的")+`<div class="eq"><div class="box">${t("Your posts","你的文章")}</div>+<div class="box">${t("Your theme","你的主题")}</div>=<div class="box">${t("The page","读者看到的页面")}</div></div><p>${t("Blogger puts them together every time someone visits.","每次有人打开，Blogger 就把两者拼在一起。")}</p>`},
 
-{p:1,m:"35–45",n:"切到自己的 Blogger 后台，把左边菜单这三个位置点一遍。",
+{f:"three-places",w:"Theme · Layout · Posts",p:1,m:"35–45",n:"切到自己的 Blogger 后台，把左边菜单这三个位置点一遍。",
  b:h("Three places to remember","记住三个地方")+`<div class="three"><div class="box"><b>Theme</b>${t("How it looks","长什么样")}</div><div class="box"><b>Layout</b>${t("What goes where","东西放哪里")}</div><div class="box"><b>Posts</b>${t("What you say","你说什么")}</div></div>`},
 
-{p:1,m:"45–60",timer:15,n:"大家用同一个主题，后面的代码才能对上。助理去找还没登录成功的人。",
+{f:"set-up",w:"My Page · My Address · New Blog",a:"post",p:1,m:"45–60",timer:15,n:"大家用同一个主题，后面的代码才能对上。助理去找还没登录成功的人。",
  b:h("Set up your blog","把博客建起来")+li("ol",["Go to blogger.com, sign in with Google","打开 blogger.com，用 Google 账号登录"],["New blog: pick a name and an address","新建博客：起名字，选地址"],["Theme: scroll to Simple, first one, Apply","Theme：往下找到 Simple，选第一个，点 Apply"],["Publish one test post. Anything.","发一篇测试帖，写什么都行"],["Click View blog, bottom of the left menu","点左边菜单最下面的 View blog，看你的网站"])+ck(`Paste your blogspot.com address here: ${LINK_SHEET}`,"把你的博客地址贴到共享表格里")},
 
-{p:1,m:"60–70",timer:10,n:"休息时帮没建好的人补上。",
+{f:"break",w:"Be Right Back · Stretch · Water",a:"pause",p:1,m:"60–70",timer:10,n:"休息时帮没建好的人补上。",
  b:h("Break","休息","big")+t("Back in 10 minutes.","10 分钟后回来。")},
 
-{p:2,m:"70–85",timer:10,n:"这里不要让大家调颜色和字体：下一步的调色台会全部盖掉。只做三件会留下来的事。",
+{f:"room",w:"Rearrange · Header · My Room",a:"room",p:2,m:"70–85",timer:10,n:"这里不要让大家调颜色和字体：下一步的调色台会全部盖掉。只做三件会留下来的事。",
  b:h("Set up the room first","先把房间布置好")+li("ol",["Theme → Customize → Adjust widths","调整页面宽度"],["Theme → ▾ → Mobile settings → Desktop","让手机也显示你的设计"],["Layout → Header: rename it, or add an image","改名字，或者放一张头图"])+ck("Save. Then look at your site, not the preview.","保存，然后去网站上看。")},
 
-{p:2,m:"85–105",n:"SAY: Every website has a list of instructions for how it looks. That list is called CSS. You won't write it today. This page writes it for you: turn a knob, watch the blog change, copy the list, paste it into Blogger. (Click a preset. Point at the lines that light up.)",
+{f:"tuner",w:"Color · Radius · Tilt · Wobble · Grain",p:2,m:"85–105",n:"SAY: Every website has a list of instructions for how it looks. That list is called CSS. You won't write it today. This page writes it for you: turn a knob, watch the blog change, copy the list, paste it into Blogger. (Click a preset. Point at the lines that light up.)",
  b:h("The Blog tuner","调色台：像拧合成器旋钮")+`<div class="cols"><div><div id="knobs"></div></div><div id="mini"><h3>my old blog</h3><div>I left the party early. I said I was tired. <u>I wasn't tired.</u></div></div></div><div class="pre" id="presets"></div>`},
 
-{p:2,m:"85–105",timer:12,n:"放一首歌，循环。结束时让大家和旁边的人交换一组数值。",
- b:h("Make your page look like this song","把你的页面调成这首歌的样子")+li("ol",["Open the Blog tuner. Start from a preset.","打开调色台，先选一个预设"],["Turn the knobs until it looks like the song","拧旋钮，直到像这首歌"],["Click Copy CSS","点 Copy CSS"],["Paste it in Theme → Customize → Advanced → Add CSS","贴进 Add CSS 这个框"],["Save, then refresh your site","保存，再刷新你的网站"])+ck(`Blog tuner: open ${MATERIALS} and click number 2`,"调色台")},
+{f:"photo-colors",w:"Sky · Receipt · Curtain · Orange",a:"knobs",p:2,m:"85–105",timer:12,n:"先示范：把一张照片放在浏览器旁边，点 Colors 里的颜色格，用吸管去吸照片。只带大家做 Colors 和 Fonts，其他小节让做得快的人自己玩。",
+ b:h("Steal colors from a photo","从一张照片里偷颜色")+li("ol",["Open a photo you took this year","打开一张今年拍的照片，放在调色台旁边"],["Colors: use the eyedropper on it","在 Colors 里点一个颜色，用吸管吸照片"],["Fonts: pick one, then Copy CSS","在 Fonts 选一个字体，再点 Copy CSS"],["Paste it in Theme → Customize → Advanced → Add CSS","贴进 Add CSS 这个框"],["Save, then refresh your site","保存，再刷新你的网站"])+ck(`Blog tuner: open ${MATERIALS} and click number 2`,"调色台")},
 
-{p:2,m:"105–125",timer:15,n:"先开网站第 3 项，在预览里玩一遍：手电筒、贴纸、散开的字母。再示范贴一个：Layout → Add a Gadget → HTML/JavaScript → 标题留空 → 贴 → Save。强调只能挑 3 个。不喜欢就在 Layout 里删掉那个小工具，别的不会坏。时间不够就挑 1 个。",
+{f:"effects",w:"Sparkle · Sticker · Neon · Typewriter",a:"stamps",p:2,m:"105–125",timer:15,n:"先开网站第 3 项，在预览里玩一遍：手电筒、贴纸、散开的字母。再示范贴一个：Layout → Add a Gadget → HTML/JavaScript → 标题留空 → 贴 → Save。强调只能挑 3 个。不喜欢就在 Layout 里删掉那个小工具，别的不会坏。时间不够就挑 1 个。",
  b:h("Effect box: pick exactly 3","效果箱：只能挑 3 个")+li("ol",["Open the Effect box. Play with every preview.","打开效果箱，每个预览都玩一下"],["Click Copy on one you like","喜欢哪个就点 Copy"],["Layout → Add a Gadget → HTML/JavaScript","在 Layout 里添加小工具"],["Paste, save, refresh your site","贴上，保存，刷新网站"],["Then find CHANGE ME in the code, and change it","找到代码里的 CHANGE ME，改一改"])+ck(`${MATERIALS}, number 3. One gadget for each effect.`,"第 3 项。一个效果用一个小工具。")},
 
-{p:2,m:"125–135",timer:10,n:"下半场是文字，提醒大家把带来的 150 字找出来。",
- b:h("Break","休息","big")+t("Find the writing you brought.","把你带来的那段文字找出来。")},
+{f:"break-2",w:"Next Year · Maybe · Finally",a:"pause",p:2,m:"125–135",timer:10,n:"下半场是文字。让大家休息时想一想明年，待会要写 10 个愿望。",
+ b:h("Break","休息","big")+t("Think of one thing you want next year. You'll need it.","想一件你明年想要的事，待会用得到。")},
 
-{p:3,m:"135–145",n:"把同一段话念三遍，用声音演出来。涂黑的那句用鼠标移上去才显示。问大家：意思变了吗？",
+{f:"same-words",w:"Whisper · Shout · Redacted · Aside",p:3,m:"135–145",n:"把同一段话念三遍，用声音演出来。涂黑的那句用鼠标移上去才显示。问大家：意思变了吗？",
  b:h("Same words, different voices","同一段话，不同的语气")+`<div class="paper">I left the party early. I said I was tired. I wasn't tired.</div><div class="paper">I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn't tired.</span></div><div class="paper">I left the party early. I said I was <span class="v-crossed">bored</span> tired. I wasn't tired, <span class="v-redacted" tabindex="0">I just missed you</span>.</div>`},
 
-{p:3,m:"135–145",n:"SAY: HTML tells the browser which words are special. This opens it. These are my words. This closes it, with a slash. The only part you change is the voice. 指着三个部分讲，然后打开学员网站第 4 项 Voices，在写字台上全班一起包一句。不要在 Blogger 里试，那里看不到效果。",
+{f:"html",w:"Open · Words · Close",p:3,m:"135–145",n:"SAY: HTML tells the browser which words are special. This opens it. These are my words. This closes it, with a slash. The only part you change is the voice. 指着三个部分讲，然后打开学员网站第 4 项 Voices，在写字台上全班一起包一句。不要在 Blogger 里试，那里看不到效果。",
  b:h("HTML: wrap the words","HTML：把字包起来")+`<div class="tag"><span><code>&lt;span class="v-<u>whisper</u>"&gt;</code><small>open</small></span><span><b>I said I was tired.</b><small>your words</small></span><span><code>&lt;/span&gt;</code><small>close</small></span></div><div class="cols"><div class="paper"><span class="v-whisper">I said I was tired.</span></div><div class="paper"><span class="v-shout" style="font-size:1.3em">I said I was tired.</span></div></div>`+t("Change <code>whisper</code> to <code>shout</code>. Same words.","只改一个词")},
 
-{p:3,m:"135–145",n:"快速过一遍，不用逐个讲。告诉大家材料页可以复制。",
+{f:"nine-voices",w:"Whisper · Shout · Aside · Secret",p:3,m:"135–145",n:"快速过一遍，不用逐个讲。告诉大家材料页可以复制。",
  b:h("Nine voices","九种语气")+`<div class="paper" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px 30px;padding:44px;align-items:center"><div><span class="v-whisper">whisper</span></div><div><span class="v-shout">shout</span></div><div><span class="v-aside" style="float:none;margin:0">aside</span></div><div><span class="v-crossed">crossed out</span></div><div><span class="v-redacted" tabindex="0">redacted</span></div><details class="v-secret" style="margin:0"><summary>secret</summary>hi.</details><div><span class="v-hand">handwritten</span></div><div><span class="v-glitch">bad signal</span></div><div><span class="v-other">someone else</span></div></div>`+t(`To use one: <code>&lt;span class="v-whisper"&gt;your words&lt;/span&gt;</code>`,"用法：把你的字包在中间")},
 
-{p:3,m:"145–170",timer:20,n:"这是全场最重要的一段，时间不要被前面吃掉。安静写，放点轻音乐。先选三种语气就够。",
- b:h("Write your first real post","写第一篇真正的帖子")+li("ol",["Open Voices. Paste the writing you brought.","打开 Voices，贴上你带来的文字"],["Select words, click a voice. Two or three is enough.","选中文字，点一个语气，两三种就够"],["Click Copy for Blogger","点 Copy for Blogger"],["New post → title → pencil → HTML view → paste","新建帖子，切到 HTML view，贴上"],["Publish, then look at your site","发布，然后去看你的网站"])+ck(`Paste your post link here: ${LINK_SHEET}`,"把帖子链接贴到共享表格里")},
+{f:"ten-wishes",w:"Next Year · I Wish · Number Six",a:"lists",p:3,m:"145–155",timer:8,n:"写在 Google Doc 里，浏览器地址栏打 doc.new 就能开一个新的。一行一个愿望，不修改，小事也算。过了 4 分钟提醒一次：写到第六个才开始有意思。",
+ b:h("10 wishes for next year","明年的 10 个愿望")+li("ul",["Small ones count","小愿望也算"],["Make some of them very specific","有几个要写得很具体"],["Leave in one that's a little embarrassing","留一个有点不好意思说的"])+ck("Write in a Google Doc: <b>doc.new</b>. One line each. Don't edit.","写在 Google Doc 里，一行一件，不修改")},
 
-{p:3,m:"172–185",timer:10,n:"先站起来活动 2 分钟。这一页是可砍的：前面超时就跳过，直接讲侧栏。",
- b:h("Hide something in it","在里面藏一点东西")+li("ul",["A note that only shows on hover","鼠标移上去才出现的注"],["A section titled “don't open this”","一段标题叫“别打开”的折叠文字"],["The same line in two languages","同一句话的两种语言"],["Or: a post where only the labels tell the truth","或者：一篇只有标签说真话的帖子"])},
+{f:"first-post",w:"Publish · My Words · Next Year",a:"voices",p:3,m:"155–172",timer:15,n:"音乐和图片是可选的，做得快的人再加，其他人留到 open studio。挑三个愿望加语气就好，不用全部加。发布前提醒：这是公开的。标题一定要写，侧栏靠它显示。",
+ b:h("Give three wishes a voice","挑三个愿望，给它们语气")+li("ol",["Copy your wishes from the Doc into <b>Voices</b>","从 Doc 复制到 Voices"],["<b>Shout</b> the one you want most","最想要的那个，大喊"],["<b>Whisper</b> the one that's hard to say","说不出口的那个，小声说"],["Hide one in a <b>secret</b>","把一个藏起来"],["Extra: <b>+ music</b> or <b>+ picture</b>","可选：加一首歌或一张照片"],["Copy for Blogger → New post → title → HTML view → paste → Publish","复制到 Blogger，写标题，发布"])+ck(`Paste your post link here: ${LINK_SHEET}`,"把帖子链接贴到共享表格里")},
 
-{p:4,m:"185–195",timer:10,n:"打开共享表格，让大家把所有人的网址加进 Link List。这一步让博客圈成立，不要跳过。",
- b:h("Your sidebar, your neighbors","你的侧栏，你的邻居")+li("ol",["Layout → Add a Gadget","在 Layout 里添加小工具"],["About me, and what you're listening to","关于我，还有最近在听什么"],["Labels with personality: “things I never posted”","有性格的标签，比如“拍了没发的”"],["Link List: add everyone from the sheet","Link List：把表格里的每个人都加上"])},
+{f:"follow",w:"Blogroll · Neighbors · Reading List",a:"friends",p:4,m:"172–185",timer:10,n:"让大家把表格里每个人的网址加进 Blog List。没有 Blog List 就用 Link List。这一步让博客圈成立，不要跳过。",
+ b:h("Follow each other","互相关注")+li("ol",["Layout → Add a Gadget → <b>Blog List</b>","在 Layout 里添加 Blog List"],["Add everyone from the sheet","把表格里的每个人都加上"],["On your dashboard: <b>Reading List</b> → add them there too","后台的 Reading List 也加上"],["Extra time: About me, labels, what you're listening to","有时间再加：关于我、标签、在听什么"])},
 
-{p:4,m:"195–210",n:"每人 30 秒，严格计时。你来操作投影，点开共享表格里的链接。",
- b:h("30 seconds each","每人 30 秒","big")+t("Show us one thing you're proud of, or one thing you hid.","给大家看一处你得意的地方，或者一处你藏起来的地方。")},
+{f:"show",w:"Read It Aloud · Thirty Seconds",a:"blog",p:4,m:"185–200",n:"每人 30 秒，严格计时。你来操作投影，点开表格里的链接。念一个自己的愿望。",
+ b:h("30 seconds each","每人 30 秒","big")+t("Show us your blog. Read us one wish.","给大家看你的博客，念一个愿望。")},
 
-{p:4,m:"210–240",n:"可以先走。你和助理一桌一桌看。账号和付款只能本人操作，我们只在旁边建议。",
- b:h("Open studio","自由时间")+li("ul",["Fix something on your blog","修好博客上的一个问题"],["Back up your blog","给博客做备份"],["Connect your own domain","绑定自己的域名"])+ck("Free to go, or stay and keep making.","可以先走，也可以留下来继续做。")},
+{f:"open-studio",w:"Stay · Fix · Keep Making",a:"room",p:4,m:"200–240",n:"可以先走。你和助理一桌一桌看。账号和付款只能本人操作，我们只在旁边建议。",
+ b:h("Open studio","自由时间")+li("ul",["Fix something on your blog","修好博客上的一个问题"],["Schedule your wish list to post itself on December 31, 2027","把愿望清单定时到 2027 年 12 月 31 日自动发布"],["Back up your blog","给博客做备份"],["Connect your own domain","绑定自己的域名"])+ck("Free to go, or stay and keep making.","可以先走，也可以留下来继续做。")},
 
-{p:4,m:"210–240",n:"收尾，这页留在屏幕上。",
- b:h("Post again this week","这周再发一篇","big")+t(`Everyone's blogs: ${LINK_SHEET}`,"大家的博客都在这里")},
+{f:"make-a-wish",w:"Make a Wish · Happy New Year · 2027",a:"star",p:4,m:"200–240",n:"收尾，这页留在屏幕上。",
+ b:h("Make a wish. Then post again.","许个愿，然后再发一篇","big")+t(`When one of your wishes comes true, write about it. Everyone's blogs: ${LINK_SHEET.replace("<a ",'<a style="color:#fff" ').split(",")[0]}`,"清单上的事成真了，就写一篇")},
 ];
 
 const PRESETS = {
@@ -276,12 +330,19 @@ function show(n){
   i = Math.min(Math.max(n,0),SLIDES.length-1);
   const s = SLIDES[i];
   clearInterval(tick); tick = null; left = (s.timer||0)*60;
-  $("main").innerHTML = s.b;
-  $("parts").innerHTML = PARTS.map((p,k)=>`<li class="${k===s.p?"on":""}">${p}</li>`).join("");
-  $("clock").textContent = s.m;
+  const d = document.createElement("div"); d.innerHTML = s.b;
+  const title = d.querySelector("h1"), check = d.querySelector(".check"), qr = d.querySelector(".qr"), cover = title.classList.contains("big");
+  title.remove(); check && check.remove(); qr && qr.remove();
+  const art = qr ? qr.outerHTML : s.a ? ART[s.a] : "", pic = art && `<div class="art">${art}</div>`;
+  $("main").className = cover ? "cover" : "";
+  $("main").innerHTML = cover
+    ? `<div class="left">${title.outerHTML}<div>${d.innerHTML}</div></div><div class="panel">${pic}</div>${SPARK("left:1040px;top:238px")}${SPARK("right:80px;top:238px;width:84px")}${SPARK("left:1034px;bottom:200px;width:40px")}`
+    : `${title.outerHTML}<div class="panel"><div class="row"><div class="txt">${d.innerHTML}</div>${pic}</div>${check?check.outerHTML:""}</div>`;
+  $("ghost").textContent = (s.w+" · ").repeat(40);
+  $("eyebrow").innerHTML = num(`${PARTS[s.p]} · ${s.m} min`);
+  $("foot").innerHTML = num(`WINTER CAMP / ${String(i+1).padStart(2,"0")}  ·  ${s.f}.html`);
   $("tbox").style.visibility = s.timer?"visible":"hidden";
   $("timer").textContent = fmt(left);
-  $("page").textContent = `${i+1} / ${SLIDES.length}`;
   $("notes").textContent = s.n;
   try{ history.replaceState(null,"","#"+(i+1)); }catch(e){}
   if($("presets")){

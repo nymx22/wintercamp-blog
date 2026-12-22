@@ -26,6 +26,10 @@ Every decision about the workshop, with the reason. Newest at the bottom. When y
 | D20 | 2026-12-22 | **Everything participants see is English only**, slides and tuner included. Speaker notes stay in Chinese. `SHOW_ZH` in the slides brings the Chinese lines back. | The facilitator asked for it. |
 | D21 | 2026-12-22 | **Materials are hosted on GitHub Pages** from `docs/`: https://nymx22.github.io/wintercamp-blog/ (settles D15). | Free, one link, stays up for later camps. |
 | D22 | 2026-12-22 | **Each effect is its own HTML/JavaScript gadget**, not part of Add CSS. 12 effects in `snippets/effects.src.html`. | Pasting new tuner CSS would wipe effects out of Add CSS. A gadget can be removed without touching anything else. |
+| D23 | 2026-12-22 | **The writing is three end-of-year lists** (happened / wish had happened / wish for next year), then **a wish for the next person** in the sheet, posted on your own blog. Replaces "bring 150 words" and the hidden-layer exercise. Following uses Blog List and Reading List. | The facilitator's idea. Everyone can write a list, and everyone gets a reply. |
+| D24 | 2026-12-22 | **Slides use the look of "A history of blogging v2.pdf"**: blue page, ghost words, grey panel, browser windows, EB Garamond Italic + IBM Plex Sans + Pixelify Sans. Numbers and addresses stay out of the pixel font (its 2 reads as 8). | The facilitator's other deck, so both match. |
+| D25 | 2026-12-22 | **Only one list: 10 wishes for next year.** Replaces the three lists in D23. The wish for the next person stays. | Less to write, more time to publish. |
+| D26 | 2026-12-22 | **No wish for the next person.** The sheet has three columns: Name, Blog link, My 10 wishes. | The facilitator dropped it. The time goes to publishing and open studio. |
 
 ## Facts we still have to check on a real blog (F-list)
 
@@ -43,3 +47,4 @@ Each starts as ❓. Mark it ✅ or ❌ after testing on the test blog.
 - F10 ✅ `class` and `tabindex` survive in a published post. whisper, crossed and redacted work on the real blog (2026-12-22).
 - F11 ✅ Blogger saves non-English characters (emoji, dashes, block shapes) as codes like `&#11088;`, in gadgets and in Add CSS. They work in HTML but break inside `<style>` and `<script>` (found on the real blog, 2026-12-22). Keep emoji in HTML, use `\2014` style escapes in CSS. `effects.html` previews copy this behaviour.
 - F12 ⚠️ The Layout page sometimes loads without its Add a Gadget links and pencils. Refresh or use Chrome.
+- F13 ❓ Blog List gadget and Reading List: not yet tried on the test blog. Fallback is Link List.
