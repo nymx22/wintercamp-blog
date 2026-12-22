@@ -17,12 +17,19 @@ input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{he
 #copy{width:100%;margin-top:12px}
 .window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
 .window::before{flex:none}.window{overflow:hidden}
-#wallbox label{grid-template-columns:78px 1fr;margin:6px 0}#wallmove[hidden],#wallsizerow[hidden]{display:none}
+.two{display:flex!important;gap:6px;margin:0!important}#tbox label[hidden],.two [hidden]{display:none}
+#tbox label,#wallbox label{grid-template-columns:78px 1fr;margin:6px 0}#wallmove[hidden],#wallsizerow[hidden]{display:none}
 iframe{width:100%;flex:1;border:0;background:#fff}
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto;padding:14px 20px 30px 14px}}
 </style></head><body>
 <form onsubmit="return false"><a class="home" href="index.html">← All pages</a>
 <h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
+<label>Blog title<select id="tlook"><option value="">plain</option><option value="shadow">shadow</option><option value="outline">outline</option><option value="glow">glow</option><option value="rainbow">rainbow</option><option value="label">on a label</option><option value="pic">My own picture or GIF...</option></select></label>
+<div class="any" id="tbox"><input type="file" id="tfile" accept="image/*" aria-label="Title picture">
+<label>Size<input type="range" id="tsize" min="16" max="120" value="40"></label>
+<label id="tcolorrow">Color<span class="two"><select id="town" aria-label="Title color"><option value="">accent</option><option value="1">my own</option></select><input type="color" id="tcolor" value="#1f35ff" aria-label="Pick the title color"></span></label>
+<label>Place<select id="tplace"><option value="">left</option><option value="center">middle</option><option value="right">right</option></select></label>
+<label>Post titles<input type="range" id="psize" min="14" max="60" value="22"></label><span id="tsay" role="status"></span></div>
 <label>Wallpaper<select id="wall"><option value="">just the background color</option><optgroup label="Patterns on your color" id="pats"></optgroup><optgroup label="More"><option value="file">My own picture or GIF...</option><option value="link">Link to a picture...</option></optgroup></select></label>
 <div class="any" id="wallbox" hidden><input type="file" id="wallfile" accept="image/*" aria-label="Wallpaper file"><input type="text" id="walllink" placeholder="https://.../picture.jpg" aria-label="Link to a picture"><label id="wallfitrow">Show it<select id="wallfit"><option value="repeat">small, repeated</option><option value="cover">filling the screen</option><option value="once">once, any size</option></select></label>
 <div id="wallmove"><label id="wallsizerow">Size<input type="range" id="wallsize" min="10" max="200" value="60"></label><label>Left, right<input type="range" id="wallx" min="0" max="100" value="50"></label><label>Up, down<input type="range" id="wally" min="0" max="100" value="50"></label></div></div>
@@ -310,7 +317,43 @@ async function load(v,say,box){const n=nameOf(v);if(!n)return;try{await getFont(
 const val=n=>special(I[n].value)?I[n].dataset.now:I[n].value;
 function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+val(n)+u+';');}
  const faces=[...new Set([nameOf(val('font-body')),nameOf(val('font-title'))])].filter(n=>FACES[n]).map(n=>FACES[n]);
- return (faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s)+wallCss();}
+ return (faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s)+wallCss()+titleCss();}
+// The blog title. Nothing is added to the CSS until something here changes.
+const el=id=>document.getElementById(id),T={look:el('tlook'),size:el('tsize'),own:el('town'),color:el('tcolor'),place:el('tplace'),post:el('psize')},T0=Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value]));
+let titlePic=null;
+function titleCss(){
+ const v=k=>T[k].value,look=v('look'),c=v('own')?v('color'):'var(--accent)',h='.Header h1, .Header h1 a',out=[];
+ const paper=wall.value==='file'||wall.value==='link'?'var(--paper)':'transparent'; // keep the paper that wallpapers add
+ if(look==='pic'&&titlePic)out.push(`/* the words are still there for screen readers and search */
+.Header h1{ font-size: 0 !important; box-sizing: border-box; width: ${v('size')*8}px; max-width: 100%; aspect-ratio: ${titlePic.w} / ${titlePic.h}; padding: 0 !important; background: url("${titlePic.src}") center / contain no-repeat !important; }
+.Header h1 a{ display: block; height: 100%; font-size: 0 !important; }`);
+ else{
+  if(v('size')!==T0.size)out.push(`.Header h1{ font-size: ${v('size')}px !important; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }`);
+  if(v('own'))out.push(`${h}{ color: ${c} !important; }`);
+  if(look==='shadow')out.push('.Header h1{ text-shadow: .07em .07em 0 var(--ink) !important; }');
+  if(look==='glow')out.push(`.Header h1{ text-shadow: 0 0 .15em ${c}, 0 0 .5em ${c} !important; }\n${h}{ color: var(--paper) !important; }`);
+  if(look==='outline')out.push(`${h}{ color: transparent !important; -webkit-text-stroke: .035em ${c}; }`);
+  if(look==='rainbow')out.push(`.Header h1{ width: fit-content; background: linear-gradient(90deg, #e6262e, #f28c1b, #e0b800, #21a144, #2467e0, #8b36c9) text, linear-gradient(${paper}, ${paper}) !important; }\n${h}{ color: transparent !important; }`);
+  if(look==='label')out.push(`.Header h1{ width: fit-content; padding: .15em .5em !important; background: ${c} !important; }\n${h}{ color: var(--paper) !important; }`);
+ }
+ if(v('place'))out.push(`.Header h1{ width: ${look==='pic'&&titlePic?v('size')*8+'px':'fit-content'}; margin-left: auto !important; margin-right: ${v('place')==='center'?'auto':'0'} !important; }\n.Header .description{ text-align: ${v('place')}; }`);
+ if(v('post')!==T0.post)out.push(`h3.post-title, h3.post-title a{ font-size: ${v('post')}px !important; line-height: 1.2; }`);
+ return out.length?'\n/* Your titles */\n'+out.join('\n')+'\n':'';
+}
+function titleSync(){const pic=T.look.value==='pic';el('tfile').hidden=!pic;el('tcolorrow').hidden=pic||T.look.value==='rainbow';T.color.hidden=!T.own.value;}
+for(const k in T)T[k].oninput=()=>{titleSync();el('tsay').textContent=T.look.value==='pic'&&!titlePic?'Choose a picture. PNGs with a see-through background look best.':'';draw();};
+el('tfile').onchange=async()=>{
+ const f=el('tfile').files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image(),gif=f.type==='image/gif',MAX=100*1024;let note='';
+ try{
+  img.src=url;await img.decode();const W=img.naturalWidth||600,H=img.naturalHeight||200;let src;
+  if(gif&&f.size<=WALL_MAX)src=await asData(f);
+  else{if(gif)note=`That GIF is over ${WALL_MAX/1024} KB, so it won't move. Try a smaller one.`;
+   for(let side=1000;;side*=.8){const k=Math.min(1,side/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);src=c.toDataURL('image/webp',.8);if(!src.startsWith('data:image/webp'))src=c.toDataURL('image/png');
+    if(src.length<=MAX*1.35||side<250)break;}}
+  titlePic={src,w:W,h:H};el('tsay').textContent=note;draw();
+ }catch{el('tsay').textContent="That one didn't open. Try a PNG, JPG or GIF.";}finally{URL.revokeObjectURL(url);}
+};
 // Wallpaper. A file is shrunk and travels inside the CSS, like the fonts do.
 const PATS={Stardust:'stardust',Cubes:'cubes','Paper fibers':'paper-fibers',Diamonds:'diagmonds',Checkered:'checkered-pattern',Arabesque:'arabesque',Linen:'black-linen',Woven:'woven',Food:'food'};
 const wall=document.getElementById('wall'),wallFit=document.getElementById('wallfit'),wallFile=document.getElementById('wallfile'),wallLink=document.getElementById('walllink'),wallX=document.getElementById('wallx'),wallY=document.getElementById('wally'),wallSize=document.getElementById('wallsize'),wallSay=t=>document.getElementById('wallsay').textContent=t;
@@ -367,7 +410,7 @@ wallFile.onchange=async()=>{
 };
 // Remember everything on this computer, so people can come back and change one thing
 let ready=false;
-function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),wall:wall.value,fit:wallFit.value,x:wallX.value,y:wallY.value,size:wallSize.value,link:wallLink.value,data:wallData}));}catch{}}
+function save(){if(!ready)return;try{localStorage.setItem('tuner',JSON.stringify({knobs:Object.fromEntries(K.map(([n])=>[n,val(n)])),wall:wall.value,fit:wallFit.value,x:wallX.value,y:wallY.value,size:wallSize.value,link:wallLink.value,data:wallData,title:Object.fromEntries(Object.entries(T).map(([k,e])=>[k,e.value])),titlePic}));}catch{}}
 function restore(){
  let o;try{o=JSON.parse(localStorage.getItem('tuner'));}catch{}
  if(o&&o.knobs){
@@ -375,8 +418,9 @@ function restore(){
    if(t!=='font'||[...I[n].options].some(x=>x.value===v)){I[n].value=v;if(t==='font')I[n].oninput();}
    else if(nameOf(v))I[n].bring(nameOf(v));}
   wallData=o.data||'';wall.value=o.wall||'';wallFit.value=o.fit||'repeat';wallLink.value=o.link||'';wallX.value=o.x??50;wallY.value=o.y??50;wallSize.value=o.size??60;
+  for(const k in T)if(o.title&&o.title[k]!=null)T[k].value=o.title[k];titlePic=o.titlePic||null;
  }
- wallSync();ready=true;draw();
+ wallSync();titleSync();ready=true;draw();
 }
 const post=(t,b)=>`<div class="date-outer"><h2 class="date-header"><span>Sunday, December 21</span></h2><div class="post-outer"><h3 class="post-title"><a href="#">${t}</a></h3><div class="post-body">${b}</div></div></div>`;
 const view=document.getElementById('view'),wide=document.getElementById('wide');
@@ -388,7 +432,7 @@ function fit(){
  Object.assign(view.style,on?{flex:'none',width:wide.value+'px',height:'820px',transform:`scale(${k})`,transformOrigin:'0 0'}:{flex:'',width:'',height:'',transform:''});
 }
 wide.oninput=fit;new ResizeObserver(fit).observe(view.parentElement);
-view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description"><span>things I took and never posted</span></p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
+view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.Header h1{font-size:40px;font-weight:400;margin:0 0 10px}.post-title{font-size:22px;font-weight:400;margin:.75em 0 0}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description"><span>things I took and never posted</span></p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
 // the preview's links are fake: without this, a click loads the tuner inside itself
 view.onload=()=>{view.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});draw();};
 function draw(){const s=view.contentDocument&&view.contentDocument.getElementById('live');if(s)s.textContent=css();save();}

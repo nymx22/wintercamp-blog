@@ -52,7 +52,16 @@
 
   <p><b>Select some words, then click a voice.</b> Or type the tags yourself.</p>
   <div class="btns" id="btns"></div>
-  <div class="btns add"><button type="button" data-open="music" aria-expanded="false">+ music</button><button type="button" data-open="picture" aria-expanded="false">+ picture</button><button type="button" data-open="frame" aria-expanded="false">+ frame</button></div>
+  <div class="btns add"><button type="button" data-open="font" aria-expanded="false">+ font</button><button type="button" data-open="music" aria-expanded="false">+ music</button><button type="button" data-open="picture" aria-expanded="false">+ picture</button><button type="button" data-open="frame" aria-expanded="false">+ frame</button></div>
+  <form class="tray" id="font" hidden>
+    <p>Select some words on the left, then change them here. The rest of your post stays the same.</p>
+    <label>Font <select name="face"><option value="">same as the post</option></select></label>
+    <label data-for="any" hidden>Name from <a href="https://fonts.google.com" target="_blank">fonts.google.com</a> <input name="any" type="text" placeholder="Font name, then Enter" autocomplete="off"></label>
+    <label>Size <input name="size" type="range" min="0.6" max="4" step="0.1" value="1"></label>
+    <label>Color <select name="own"><option value="">same as the post</option><option value="1">my own color</option></select></label>
+    <label data-for="color" hidden>Pick a color <input name="color" type="color" value="#1f35ff"></label>
+    <p><button class="ui-btn quiet" type="button" id="nofont">Back to normal</button> <span role="status"></span></p>
+  </form>
   <form class="tray" id="music" hidden>
     <label>Choose a file <input name="file" type="file" accept="audio/*,.mp3,.m4a,.wav"></label>
     <label id="startrow" hidden>Start at (seconds) <input name="start" type="number" min="0" value="0"></label>
@@ -197,9 +206,63 @@ function framed(html){
   return `<style>.post-outer:has(.post-frame){ border-color: transparent !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }</style>\n<div class="post-frame" style="position:relative;margin:${t + 6}px 0 ${b + 6}px">${body}${decos}</div>`;
 }
 function draw(){
-  const html = framed(toHTML(src.value));
-  out.innerHTML = html; msg.textContent = check(src.value) || heavy(html);
+  const html = withFonts(framed(toHTML(src.value)));
+  needFonts(src.value); out.innerHTML = html; msg.textContent = check(src.value) || heavy(html);
   try { localStorage.setItem("voices-draft", src.value); } catch {}
+}
+/* fonts for a few words: the style sits on the words, and the font's address travels at the top of the post */
+const BASIC = { Georgia:"Georgia, serif", Typewriter:"'Courier New', monospace", Clean:"'Helvetica Neue', Arial, sans-serif", Comic:"'Comic Sans MS', cursive", Times:"'Times New Roman', serif", Impact:"Impact, sans-serif" };
+const GOOGLE = {
+  Pixel:["Pixelify Sans", "VT323", "Press Start 2P", "Silkscreen"],
+  Handwriting:["Reenie Beanie", "Gaegu", "Homemade Apple", "Indie Flower"],
+  Bookish:["EB Garamond", "Playfair Display", "Cormorant Garamond", "IM Fell English", "UnifrakturMaguntia"],
+  Machine:["Special Elite", "Space Mono", "IBM Plex Sans", "Orbitron"],
+  Loud:["Rubik Glitch", "Monoton", "Creepster", "Bungee Shade", "Chicle"] };
+const faces = {}; // name -> @font-face, or null when Google doesn't have it
+async function getFace(n){
+  if (faces[n] !== undefined) return faces[n];
+  const url = q => "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(n).replace(/%20/g, "+") + q + "&display=swap";
+  try {
+    let r = await fetch(url(":wght@400;700")).catch(() => null);
+    if (!r || !r.ok) r = await fetch(url(""));
+    if (!r.ok) throw 0;
+    const t = await r.text(), latin = [...t.matchAll(/\/\* latin \*\/\s*(@font-face\s*{[^}]+})/g)].map(m => m[1]), all = t.match(/@font-face\s*{[^}]+}/g) || [];
+    let f = (latin.length ? latin : all.slice(-1)).map(x => x.replace(/\s*unicode-range:[^;]+;/, ""));
+    if (f.length === 1) f = f.map(x => x.replace(/font-weight:[^;]+;/, "font-weight: 100 900;"));
+    return faces[n] = f.join("\n");
+  } catch { return null; } // not remembered, so a retry after a wifi hiccup works
+}
+const webFonts = t => [...new Set([...t.matchAll(/font-family:\s*'([^']+)', Georgia, serif/g)].map(m => m[1]))];
+function withFonts(html){
+  const got = webFonts(html).map(n => faces[n]).filter(Boolean);
+  return got.length ? `<style>\n${got.join("\n")}\n</style>\n${html}` : html;
+}
+const asked = new Set();
+function needFonts(t){ for (const n of webFonts(t)) if (!faces[n] && !asked.has(n)) { asked.add(n); getFace(n).then(f => { if (f) draw(); }); } }
+
+const OPEN = /<span style="[^"<>]*">$/;
+function restyle(style){
+  let a = src.selectionStart, b = src.selectionEnd; const v = src.value;
+  while (a < b && /\s/.test(v[a])) a++;
+  while (b > a && /\s/.test(v[b - 1])) b--;
+  let words = v.slice(a, b);
+  if (!words) return false;
+  // already changed once? replace that style instead of putting one inside the other
+  const before = v.slice(0, a).match(OPEN), inside = words.match(/^<span style="[^"<>]*">((?:(?!<\/?span)[\s\S])*)<\/span>$/);
+  if (before && v.startsWith("</span>", b) && !/<\/?span/.test(words)) { a -= before[0].length; b += 7; }
+  else if (inside) words = inside[1];
+  // a whole voice selected: go inside it, or the voice's own font would win
+  const voice = words.match(/^(<span class="v-[^>]*>)((?:(?!<\/?span)[\s\S])*)(<\/span>)$/) || ["", "", words, ""];
+  const parts = voice[2].split(/(\n\s*\n)/), open = style ? `<span style="${style}">` : "", close = style ? "</span>" : "";
+  const text = voice[1] + parts.map(x => x.trim() ? open + x + close : x).join("") + voice[3];
+  const focus = document.activeElement;
+  src.focus(); src.setSelectionRange(a, b);
+  if (!document.execCommand("insertText", false, text)) src.setRangeText(text, a, b, "end");
+  // keep the same words selected, so the next change lands on them too
+  const one = parts.length === 1, s0 = a + (one ? voice[1].length + open.length : 0);
+  src.setSelectionRange(s0, one ? s0 + voice[2].length : a + text.length);
+  if (focus && focus !== src) focus.focus({ preventScroll: true });
+  draw(); return true;
 }
 function say(cls){
   let a = src.selectionStart, b = src.selectionEnd;
@@ -354,6 +417,43 @@ document.getElementById("picture").onsubmit = async e => {
   say.textContent = "Added." + (pic.still ? STILL : ""); f.reset();
 };
 
+/* the font controls */
+const fontForm = document.getElementById("font"), FF = fontForm.elements, fontSay = fontForm.querySelector("[role=status]");
+{
+  const group = (label, items) => { const g = document.createElement("optgroup"); g.label = label; for (const [a, b] of items) g.append(new Option(a, b)); FF.face.append(g); };
+  group("Basic", Object.entries(BASIC));
+  for (const g in GOOGLE) group(g, GOOGLE[g].map(n => [n, `'${n}', Georgia, serif`]));
+  group("More", [["Any Google font by name...", "any"]]);
+}
+function fontNow(){
+  const face = FF.face.value, st = [];
+  if (face && face !== "any") st.push("font-family:" + face);
+  if (+FF.size.value !== 1) st.push(`font-size:${FF.size.value}em`, "line-height:1.2");
+  if (FF.own.value) st.push("color:" + FF.color.value);
+  fontSay.textContent = restyle(st.join(";")) ? "" : "Select some words on the left first.";
+}
+fontForm.onsubmit = e => e.preventDefault();
+FF.face.onchange = async () => {
+  const any = FF.face.value === "any"; fontForm.querySelector("[data-for=any]").hidden = !any;
+  if (any) { FF.any.focus(); return; }
+  fontNow();
+  const n = webFonts("font-family:" + FF.face.value)[0];
+  if (n && !await getFace(n)) fontSay.textContent = "That font didn't load. Check the wifi, then pick it again.";
+};
+FF.any.onchange = async () => {
+  const n = FF.any.value.trim().replace(/\s+/g, " ").replace(/['"\\;{}<>]/g, ""); if (!n) return;
+  fontSay.textContent = "Looking...";
+  if (!await getFace(n)) { fontSay.textContent = "Can't find that one. Copy the exact name, capitals too. If it's right, check the wifi."; return; }
+  const v = `'${n}', Georgia, serif`;
+  if (![...FF.face.options].some(o => o.value === v)) FF.face.lastElementChild.prepend(new Option(n, v));
+  FF.face.value = v; fontForm.querySelector("[data-for=any]").hidden = true; fontNow();
+};
+FF.size.oninput = FF.color.oninput = fontNow;
+FF.own.onchange = () => { fontForm.querySelector("[data-for=color]").hidden = !FF.own.value; fontNow(); };
+document.getElementById("nofont").onclick = () => {
+  fontForm.reset(); for (const x of fontForm.querySelectorAll("[data-for]")) x.hidden = true; fontNow();
+};
+
 /* the frame's controls */
 const frameForm = document.getElementById("frame"), FE = frameForm.elements, frameSay = frameForm.querySelector("[role=status]");
 function frameSync(){ // show the saved frame in the controls
@@ -393,7 +493,9 @@ try { src.value = localStorage.getItem("voices-draft") || START; } catch { src.v
 let later; // with music in it, wait for a pause in the typing so the player isn't rebuilt at every key
 src.oninput = () => { clearTimeout(later); /\[music \d+\]/.test(src.value) ? later = setTimeout(draw, 500) : draw(); }; draw();
 document.getElementById("copyall").onclick = async e => {
-  const b = e.target, html = framed(toHTML(src.value)); let ok = true;
+  const b = e.target; let ok = true;
+  await Promise.all(webFonts(src.value).map(getFace));
+  const html = withFonts(framed(toHTML(src.value)));
   try { await navigator.clipboard.writeText(html); }
   catch { const a = document.createElement("textarea"); a.value = html; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
   b.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => b.textContent = "Copy for Blogger", 1500);
