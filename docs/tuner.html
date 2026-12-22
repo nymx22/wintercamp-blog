@@ -382,8 +382,10 @@ const post=(t,b)=>`<div class="date-outer"><h2 class="date-header"><span>Sunday,
 const view=document.getElementById('view'),wide=document.getElementById('wide');
 // Show the preview as wide as a laptop, shrunk to fit, so the wallpaper lands where it will on the real blog
 function fit(){
- const b=view.parentElement,w=b.clientWidth,h=b.clientHeight-view.offsetTop,k=wide.value?Math.min(1,w/wide.value):1;
- Object.assign(view.style,k<1?{flex:'none',width:w/k+'px',height:Math.min(h/k,820)+'px',transform:`scale(${k})`,transformOrigin:'0 0'}:{flex:'',width:'',height:'',transform:''});
+ const b=view.parentElement,k=wide.value?Math.min(1,b.clientWidth/wide.value):1,on=k<1;
+ // the window closes around the screen, so there is no empty space under it
+ Object.assign(b.style,on?{alignSelf:'start',height:view.offsetTop-b.offsetTop+820*k+2+'px'}:{alignSelf:'',height:''});
+ Object.assign(view.style,on?{flex:'none',width:wide.value+'px',height:'820px',transform:`scale(${k})`,transformOrigin:'0 0'}:{flex:'',width:'',height:'',transform:''});
 }
 wide.oninput=fit;new ResizeObserver(fit).observe(view.parentElement);
 view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description"><span>things I took and never posted</span></p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
