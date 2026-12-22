@@ -25,6 +25,7 @@ main{max-width:860px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px;margin-top:26px}
 .window{display:block;color:inherit;text-decoration:none}
 .window:nth-child(2){--bar:var(--lav)}.window:nth-child(3){--bar:var(--sky)}
+.wide{grid-column:1/-1}
 .window div{padding:14px 20px 20px}
 .window b{display:block;font:italic 500 40px/1.1 var(--serif)}
 .window:hover b,.window:focus-visible b{color:var(--ui)}
@@ -36,6 +37,7 @@ main{max-width:860px}
 <a class="window" href="tuner.html"><div><b>2 · Blog tuner</b>Turn the knobs, copy the CSS, paste it into Blogger.</div></a>
 <a class="window" href="effects.html"><div><b>3 · Effect box</b>Sparkles, stickers, a flashlight. Pick exactly 3.</div></a>
 <a class="window" href="voices.html"><div><b>4 · Voices</b>Whisper, shout, cross out, hide. Then copy it to your blog.</div></a>
+<a class="window wide" href="https://docs.google.com/spreadsheets/d/18HFrLgMCpBOVaJ9l6B_2zhLby0aUm0V75kKz1hO2u48/edit" target="_blank" rel="noopener"><div><b>5 · Our blogs</b>The shared sheet. Add your blog, find everyone else's. A nickname is fine.</div></a>
 </div></main></body></html>
 """)
 print('docs/ ready:', ', '.join(sorted(f.name for f in site.iterdir() if not f.name.startswith('._'))))
