@@ -13,6 +13,7 @@ input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{he
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
 .presets button{font:600 14px/1.2 var(--sans);cursor:pointer;border:2px solid var(--ui);background:var(--white);color:var(--ui);padding:7px 4px}
 .presets button:hover{background:var(--ui);color:#fff}
+.any{margin:-2px 0 10px 104px;font-size:13px}.any[hidden]{display:none}.any span{display:block}
 #copy{width:100%;margin-top:12px}
 .window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
 .window::before{flex:none}
@@ -211,7 +212,29 @@ body::after{ content: ''; position: fixed; inset: 0; z-index: 9; pointer-events:
 </script>
 <script>
 const SERIF="Georgia, 'Songti SC', serif",MONO="'Courier New', monospace",SANS="'Helvetica Neue', Arial, 'PingFang SC', sans-serif",COMIC="'Comic Sans MS', 'Kaiti SC', cursive",TIMES="'Times New Roman', 'Songti SC', serif";
-const FONTS={Georgia:SERIF,Typewriter:MONO,Clean:SANS,Comic:COMIC,Times:TIMES};
+// Fonts every computer has
+const FONTS={Georgia:SERIF,Typewriter:MONO,Clean:SANS,Comic:COMIC,Times:TIMES,Impact:"Impact, 'Arial Black', sans-serif",Verdana:"Verdana, 'PingFang SC', sans-serif"};
+// Google fonts. To add one, type its exact name from fonts.google.com into a list.
+const GOOGLE={
+'Pixel':['Pixelify Sans','VT323','Press Start 2P','Silkscreen'],
+'Handwriting':['Reenie Beanie','Gaegu','Homemade Apple','Indie Flower'],
+'Bookish':['EB Garamond','Playfair Display','Cormorant Garamond','IM Fell English','UnifrakturMaguntia'],
+'Machine':['Special Elite','Space Mono','IBM Plex Sans','Orbitron'],
+'Loud':['Rubik Glitch','Monoton','Creepster','Bungee Shade','Chicle']};
+const ANY='any',stack=n=>`'${n}', Georgia, 'Songti SC', serif`,nameOf=v=>(v.match(/^'([^']+)', Georgia, 'Songti SC', serif$/)||[])[1];
+// Add CSS ignores @import, so look up the font's file and write it out as @font-face.
+const FACES={};
+async function getFont(n){
+ if(n in FACES)return FACES[n];
+ const url=q=>'https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+q+'&display=swap';
+ let r=await fetch(url(':wght@400;700'));
+ if(!r.ok)r=await fetch(url(''));
+ if(!r.ok)throw Error('not found');
+ const t=await r.text(),latin=[...t.matchAll(/\/\* latin \*\/\s*(@font-face\s*{[^}]+})/g)].map(m=>m[1]),all=t.match(/@font-face\s*{[^}]+}/g)||[];
+ let f=(latin.length?latin:all.slice(-1)).map(x=>x.replace(/\s*unicode-range:[^;]+;/,''));
+ if(f.length===1)f=f.map(x=>x.replace(/font-weight:[^;]+;/,'font-weight: 100 900;')); // only one weight exists: don't fake a bold
+ return FACES[n]=f.join('\n');
+}
 const K=[['bg','Background','color'],['paper','Paper','color'],['ink','Ink (text)','color'],['accent','Accent','color'],['font-body','Text font','font'],['font-title','Title font','font'],['size','Size','px',14,24,1],['radius','Corners','px',0,40,1],['tilt','Tilt','deg',-4,4,.5],['grain','Grain','',0,.5,.05],['wobble','Wobble','deg',0,4,.5]];
 const P={
 'notebook':['#f4f1ea','#fffdf7','#1a1a1a','#d4145a',SERIF,MONO,17,4,0,0,0],
@@ -223,21 +246,46 @@ const base=document.getElementById('css').textContent,knobs=document.getElementB
 for(const [n,name,t,min,max,step] of K){
  const l=document.createElement('label');l.append(name);
  const e=document.createElement(t==='font'?'select':'input');
- if(t==='font')for(const f in FONTS)e.add(new Option(f,FONTS[f]));
+ if(t==='font'){
+  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;for(const [a,b] of items)g.append(new Option(a,b));e.append(g);};
+  group('Basic',Object.entries(FONTS));
+  for(const g in GOOGLE)group(g,GOOGLE[g].map(n=>[n,stack(n)]));
+  group('More',[['Any Google font...',ANY]]);
+ }
  else if(t==='color')e.type='color';else Object.assign(e,{type:'range',min,max,step});
  e.oninput=draw;I[n]=e;l.append(e);knobs.append(l);
+ if(t==='font'){
+  const box=document.createElement('div');box.className='any';box.hidden=true;
+  box.innerHTML='<input type="text" placeholder="Font name, then Enter"><span role="status"></span><a href="https://fonts.google.com" target="_blank">See all the fonts</a>';
+  const typed=box.querySelector('input'),say=box.querySelector('span');typed.setAttribute('aria-label',name+' name');
+  let last=e.value;
+  e.oninput=()=>{box.hidden=e.value!==ANY;say.textContent='';if(e.value===ANY){e.dataset.now=last;typed.focus();}else{last=e.value;load(e.value,say,box);}draw();};
+  typed.onchange=async()=>{
+   const n=typed.value.trim().replace(/\s+/g,' ').replace(/['"\\;{}<>]/g,'');if(!n)return;
+   say.textContent='Looking...';
+   try{await getFont(n);if(![...e.options].some(o=>o.value===stack(n)))e.lastElementChild.prepend(new Option(n,stack(n)));e.value=last=stack(n);say.textContent='';box.hidden=true;draw();}
+   catch{say.textContent="Can't find that one. Copy the exact name, capitals too.";}
+  };
+  knobs.append(box);
+ }
 }
-function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+I[n].value+u+';');}return s;}
+async function load(v,say,box){const n=nameOf(v);if(!n)return;try{await getFont(n);draw();}catch{box.hidden=false;say.textContent="That font didn't load. Check the wifi, then pick it again.";}}
+const val=n=>I[n].value===ANY?I[n].dataset.now:I[n].value;
+function css(){let s=base;for(const [n,,t] of K){const u=t==='px'||t==='deg'?t:'';s=s.replace(new RegExp('(--'+n+': )[^;]+;'),(_,a)=>a+val(n)+u+';');}
+ const faces=[...new Set([nameOf(val('font-body')),nameOf(val('font-title'))])].filter(n=>FACES[n]).map(n=>FACES[n]);
+ return faces.length?s+'\n\n/* The fonts you picked */\n'+faces.join('\n')+'\n':s;}
 const post=(t,b)=>`<div class="date-outer"><h2 class="date-header"><span>Sunday, December 21</span></h2><div class="post-outer"><h3 class="post-title"><a href="#">${t}</a></h3><div class="post-body">${b}</div></div></div>`;
 const view=document.getElementById('view');
 view.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}.content-outer{max-width:920px;margin:auto;padding:24px}.row{display:grid;grid-template-columns:1fr 230px;gap:26px}.date-header{font-size:12px;font-weight:400}@media(max-width:600px){.row{grid-template-columns:1fr}}</style><style id="live"></style><body><div class="content-outer"><div class="Header"><h1>my blog</h1><p class="description">things I took and never posted</p></div><div class="row"><div>${post('I left the party early','<p>I left the party early. <span class="v-whisper">I said I was tired.</span> <span class="v-shout">I wasn\'t tired.</span></p><p>I was <span class="v-crossed">heartbroken</span> fine. <span class="v-hand">p.s. call your mom</span></p><details class="v-secret"><summary>don\'t open this</summary>I still have the ticket.</details>')}${post('first post','<p>Starting a blog today. <span class="v-redacted" tabindex="0">I\'m a little nervous</span>.</p>')}</div><div class="sidebar"><div class="widget"><h2>About me</h2>I collect receipts.</div><div class="widget"><h2>Currently</h2>listening: rain<br>reading: old blogs</div><div class="widget"><h2>Blogroll</h2><a href="#">a friend</a><br><a href="#">another friend</a></div></div></div></div></body>`;
 // the preview's links are fake: without this, a click loads the tuner inside itself
 view.onload=()=>{view.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});draw();};
 function draw(){const s=view.contentDocument&&view.contentDocument.getElementById('live');if(s)s.textContent=css();}
-function preset(v){K.forEach(([n],i)=>I[n].value=v[i]);draw();}
+function preset(v){K.forEach(([n],i)=>I[n].value=v[i]);document.querySelectorAll('.any').forEach(b=>b.hidden=true);draw();}
 for(const n in P){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>preset(P[n]);document.getElementById('presets').append(b);}
 preset(P.notebook);
-document.getElementById('copy').onclick=async e=>{const b=e.target,t=css();let ok=true;
+document.getElementById('copy').onclick=async e=>{const b=e.target;let ok=true;
+ await Promise.allSettled(['font-body','font-title'].map(k=>nameOf(val(k))).filter(Boolean).map(getFont));
+ const t=css();
  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
  b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>b.textContent='Copy CSS',1500)};
 </script></body></html>
