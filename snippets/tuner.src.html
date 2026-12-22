@@ -1,22 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blog tuner</title>
+<link rel="stylesheet" href="site.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;display:grid;grid-template-columns:290px 1fr;height:100vh;font:14px/1.4 system-ui,sans-serif;background:#1d1b22;color:#eee}
-form{padding:18px;overflow:auto}
-h1{font-size:18px;margin:0 0 12px}
-label{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;margin:9px 0}
-input,select{width:100%}input[type=color]{height:28px;padding:0;border:0}
-button{font:inherit;cursor:pointer;border:1px solid #777;background:#2c2933;color:#fff;border-radius:4px;padding:8px}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
-#copy{width:100%;background:#fff;color:#111;font-weight:700;margin-top:10px;padding:12px}
-iframe{width:100%;height:100%;border:0;background:#fff}
-@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto}}
+:root{--ghost:"Color \B7  Radius \B7  Tilt \B7  Wobble \B7  Grain \B7  "}
+body{display:grid;grid-template-columns:330px 1fr;gap:28px;height:100vh;padding:26px 34px 34px 26px;font-size:15px;line-height:1.4}
+form{padding:18px 20px;overflow:auto;background:var(--panel);border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
+h1{position:static;font-size:42px;margin:0 0 14px;color:inherit;text-shadow:none}
+.home{position:static;color:var(--ui)}
+label{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin:9px 0}
+input,select{width:100%;font:inherit;accent-color:var(--ui)}input[type=color]{height:28px;padding:0;border:1px solid var(--grey)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.presets button{font:600 14px/1.2 var(--sans);cursor:pointer;border:2px solid var(--ui);background:var(--white);color:var(--ui);padding:7px 4px}
+.presets button:hover{background:var(--ui);color:#fff}
+#copy{width:100%;margin-top:12px}
+.window{display:flex;flex-direction:column;min-width:0;border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
+.window::before{flex:none}
+iframe{width:100%;flex:1;border:0;background:#fff}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 80vh;height:auto;padding:14px 20px 30px 14px}}
 </style></head><body>
 <form onsubmit="return false"><h1>Blog tuner</h1><div class="presets" id="presets"></div><div id="knobs"></div>
-<button id="copy" type="button">Copy CSS</button></form>
-<iframe id="view" title="Blog preview"></iframe>
+<button id="copy" class="ui-btn" type="button">Copy CSS</button></form>
+<div class="window"><iframe id="view" title="Blog preview"></iframe></div>
 <script id="css" type="text/plain">/*CSS*/</script>
 <script>
 const SERIF="Georgia, 'Songti SC', serif",MONO="'Courier New', monospace",SANS="'Helvetica Neue', Arial, 'PingFang SC', sans-serif",COMIC="'Comic Sans MS', 'Kaiti SC', cursive",TIMES="'Times New Roman', 'Songti SC', serif";

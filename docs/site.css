@@ -1,0 +1,37 @@
+/* Shared look for the student pages. Same style as the slides.
+   None of this ends up in anyone's blog: the code people copy comes from voices.css, control-panel.css and effects. */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=EB+Garamond:ital,wght@1,500&family=IBM+Plex+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap');
+:root{
+  --blue:#1f35ff; --ui:#2020c0; --panel:#d5d4da; --white:#eeeef0; --grey:#6f6e7e; --shade:#22233f;
+  --peri:#bdc6f0; --lav:#d6d0ee; --sky:#c2d0ff; --bar:var(--peri);
+  --serif:"EB Garamond",Garamond,Georgia,serif; --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif; --pixel:"Pixelify Sans","Courier New",monospace;
+  --ghost:"Hello Blog \B7  Winter Camp \B7  Welcome Home \B7  ";
+  --dots:radial-gradient(circle at 16px 50%,var(--ui) 3.5px,transparent 4.5px),radial-gradient(circle at 30px 50%,var(--grey) 3.5px,transparent 4.5px),radial-gradient(circle at 44px 50%,var(--grey) 3.5px,transparent 4.5px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:#17171f;font:18px/1.6 var(--sans)}
+body::before{content:var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost) var(--ghost);
+  position:fixed;inset:-8px -20px;z-index:-1;overflow:hidden;font:italic 500 44px/54px var(--serif);color:rgba(255,255,255,.13);pointer-events:none}
+main{position:relative;width:calc(100% - 52px);max-width:800px;margin:168px auto 90px;padding:28px 40px 44px;background:var(--panel);border:2px solid var(--shade);box-shadow:7px 8px 0 var(--shade)}
+h1{position:absolute;left:0;right:0;bottom:calc(100% + 10px);margin:0;font:italic 500 62px/1 var(--serif);letter-spacing:-.02em;color:var(--white);text-shadow:3px 3px 0 var(--shade)}
+.home{position:absolute;left:2px;top:-146px;font-size:15px;color:#fff}
+h2{margin:1.7em 0 .5em;font:italic 500 38px/1.1 var(--serif);letter-spacing:-.01em}
+h1 + h2{margin-top:.2em}
+h3{font:600 1.1rem/1.3 var(--sans)}
+a{color:var(--ui);text-underline-offset:.15em}
+li{margin:.7em 0}
+code{font-family:"Courier New",monospace;font-weight:700}
+.check{border-left:5px solid var(--ui);padding:4px 0 4px 20px}
+table{border-collapse:collapse;width:100%;background:var(--white)}
+td,th{border:1px solid var(--grey);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--lav)}
+.ui-btn{font:600 17px var(--sans);padding:11px 22px;border:2px solid var(--ui);background:var(--ui);color:#fff;cursor:pointer}
+.ui-btn:hover{background:var(--shade);border-color:var(--shade)}
+:focus-visible{outline:3px solid #8d6fd6;outline-offset:2px}
+/* little browser window */
+.window{background:var(--white);border:1px solid var(--grey);box-shadow:6px 7px 0 var(--grey)}
+.window::before{content:"";display:block;height:28px;background:var(--dots),var(--bar)}
+@media (max-width:700px){
+  main{width:calc(100% - 28px);margin:140px auto 50px;padding:16px 18px 30px}
+  h1{font-size:46px}.home{top:-122px}h2{font-size:32px}
+}
